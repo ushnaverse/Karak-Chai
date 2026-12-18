@@ -151,6 +151,25 @@
     }
     .steam-1 { animation: steamRise 2.4s ease-in-out infinite; }
     .steam-2 { animation: steamRise 2.4s ease-in-out 0.8s infinite; }
+
+    /* Anti-slop dark dhaba mode */
+    html.dark body {
+      background-color: #160F0B;
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(212, 163, 89, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(95, 113, 97, 0.16) 0%, transparent 44%),
+        linear-gradient(180deg, #1B120D 0%, #120C08 100%);
+      color: #F4E9D8;
+    }
+    html.dark .khokha-card {
+      background: rgba(34, 23, 17, 0.92);
+      border-color: rgba(212, 163, 89, 0.25);
+      box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.65);
+    }
+    html.dark .coaster-card {
+      background: linear-gradient(145deg, #2A1C14 0%, #1E140E 100%);
+      border-color: rgba(212, 163, 89, 0.35);
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-brass/30 selection:text-tapri">
@@ -184,11 +203,14 @@
 
       <!-- Header Actions -->
       <div class="flex flex-wrap items-center gap-2">
+        <button id="themeToggleBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold khokha-card text-tapri dark:text-milk cursor-pointer">
+          <span id="themeIcon">🌙</span> <span id="themeLabel">Dark</span>
+        </button>
         <button id="openClipperBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#0A66C2]/10 text-[#0A66C2] border border-[#0A66C2]/20 hover:bg-[#0A66C2]/15 transition cursor-pointer">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
             <path d="M19 3a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h14m-.5 15.5v-5.3a3.26 3.26 0 00-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 011.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 001.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 00-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z"/>
           </svg>
-          LinkedIn Clipper
+          LinkedIn Import
         </button>
 
         <button id="exportCsvBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium khokha-card text-tapri hover:border-chai-caramel/40 transition cursor-pointer">
@@ -207,6 +229,17 @@
       </div>
     </header>
 
+    <!-- Multi-Page Nav (ADHD-calm views) -->
+    <nav class="khokha-card rounded-2xl p-1.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" data-page="apps" class="page-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-chai-roasted text-milk cursor-pointer">☕ Applications</button>
+        <button type="button" data-page="skills" class="page-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-tapri/70 hover:bg-parchment cursor-pointer">🧠 Skill Tapri</button>
+        <button type="button" data-page="calendar" class="page-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-tapri/70 hover:bg-parchment cursor-pointer">📅 Calendar</button>
+      </div>
+      <div class="px-3 text-[11px] text-tapri/60">Hard deadlines auto-synced · Courses kept separate</div>
+    </nav>
+
+    <div id="pageApps" class="space-y-6">
     <!-- Place an Order: Paste-a-URL Auto-Fetch Bar -->
     <section class="khokha-card rounded-3xl p-5 sm:p-6 space-y-4 border-t-4 border-t-brass">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
@@ -320,36 +353,58 @@
     <main id="dashboardContainer" class="min-h-[260px]">
       <!-- Table or Cards rendered here -->
     </main>
+    </div>
 
-    <!-- ADHD-Friendly Upskilling Planner ("Chai Break: Skill Tapri") -->
-    <section class="khokha-card rounded-3xl p-5 sm:p-6 space-y-5 border-t-4 border-t-cardamom">
+    <!-- Page 2: ADHD-Friendly Upskilling Planner ("Chai Break: Skill Tapri") -->
+    <section id="pageSkills" class="hidden khokha-card rounded-3xl p-5 sm:p-6 space-y-5 border-t-4 border-t-cardamom">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-cardamom bg-cardamom/10 px-2.5 py-0.5 rounded-full mb-1.5">
-            🧠 Chai Break · ADHD-Friendly
+            🧠 Chai Break · Self-Paced (Separate from Hard Deadlines)
           </div>
           <h2 class="font-display text-lg sm:text-xl font-semibold text-tapri">Skill Tapri — Upskilling Planner</h2>
-          <p class="text-xs text-tapri/60 mt-0.5">One tiny step at a time. No zero-days guilt—even 10 minutes while your chai cools counts.</p>
+          <p class="text-xs text-tapri/60 mt-0.5">Drop any course or program URL to parse &amp; add a track. Self-paced items never crowd your hard deadline alerts.</p>
         </div>
 
         <!-- Built-in 20-Min Focus Timer -->
-        <div class="inline-flex items-center gap-2.5 bg-parchment/80 border border-chai-roasted/15 rounded-2xl px-3.5 py-2 self-start sm:self-center">
-          <span class="text-sm" aria-hidden="true">⏱️</span>
-          <span id="focusTimerDisplay" class="font-mono text-sm font-bold text-tapri w-12 text-center">20:00</span>
-          <button id="focusTimerToggleBtn" type="button" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-cardamom text-white hover:brightness-105 transition cursor-pointer">Start</button>
-          <button id="focusTimerResetBtn" type="button" class="px-2 py-1 rounded-xl text-xs font-medium text-tapri/60 hover:bg-chai-light/60 transition cursor-pointer">Reset</button>
-        </div>
-      </div>
-
-      <!-- Encouragement Banner -->
-      <div id="upskillEncouragement" class="rounded-2xl bg-milk border border-brass/30 px-4 py-2.5 text-xs text-tapri/75 flex items-center justify-between gap-2">
-        <span>✨ Pick just <strong>one</strong> unchecked step below and hit Start. Momentum beats perfection.</span>
-        <span id="upskillTotalBadge" class="font-semibold text-cardamom whitespace-nowrap">0 done</span>
-      </div>
+      <!-- Add Track by URL -->
+      <form id="addTrackUrlForm" class="flex flex-col sm:flex-row gap-2.5">
+        <input id="trackUrlInput" type="url" placeholder="Paste a course, Claude skill, or program URL to add a track..." class="flex-1 px-4 py-2.5 rounded-2xl bg-[#FFFDF9] border border-chai-roasted/20 text-sm text-tapri outline-none" />
+        <button type="submit" class="brew-btn px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold cursor-pointer">+ Parse &amp; Add Track</button>
+      </form>
 
       <!-- Upskilling Track Cards -->
       <div id="upskillGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Page 3: Google Calendar Visualizer (Hard Deadlines vs Self-Paced) -->
+    <section id="pageCalendar" class="hidden khokha-card rounded-3xl p-5 sm:p-6 space-y-5 border-t-4 border-t-brass">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-lg sm:text-xl font-semibold text-tapri">Deadline &amp; Google Calendar View</h2>
+          <p class="text-xs text-tapri/60">Toggle off any item to remove it from calendar sync; hard deadlines stay auto-managed.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="gcalEmbedInput" type="url" placeholder="Optional: paste your Google Calendar embed URL..." class="px-3 py-2 rounded-xl bg-[#FFFDF9] border border-chai-roasted/20 text-xs w-64 outline-none" />
+          <button id="saveGcalEmbedBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-cardamom text-white cursor-pointer">Load Embed</button>
+        </div>
+      </div>
+
+      <div id="gcalEmbedWrap" class="hidden rounded-2xl overflow-hidden border border-chai-roasted/20 bg-white">
+        <iframe id="gcalIframe" class="w-full h-96" frameborder="0" scrolling="no"></iframe>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="rounded-2xl bg-milk/80 border border-chai-roasted/15 p-4 space-y-3">
+          <h3 class="font-display text-sm font-bold text-tapri">🔔 Auto-Managed Hard Deadlines</h3>
+          <div id="calHardList" class="space-y-2"></div>
+        </div>
+        <div class="rounded-2xl bg-milk/80 border border-chai-roasted/15 p-4 space-y-3">
+          <h3 class="font-display text-sm font-bold text-cardamom">📚 Self-Paced Courses (Kept Separate)</h3>
+          <div id="calCourseList" class="space-y-2"></div>
+        </div>
       </div>
     </section>
 
@@ -608,15 +663,15 @@
       <div class="space-y-2.5">
         <button id="calModalIcsBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold brew-btn flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
-          </svg>
-          Download .ics Reminder (2d &amp; 1d alerts)
-        </button>
-        <a id="calModalGcalLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-cardamom text-white hover:brightness-105 flex items-center justify-center gap-2 transition">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-          Open in Google Calendar
+      <p class="text-xs text-tapri/65">
+        LinkedIn blocks saved-list APIs and often strips bookmarklets. Best working way: <strong>1)</strong> Copy-paste a LinkedIn job/post below to auto-parse, or <strong>2)</strong> drag the bookmarklet as a backup.
+      </p>
+      <textarea id="linkedinPasteInput" rows="4" placeholder="Paste LinkedIn job/post text + URL here (e.g. Forward Deployed Engineer at Acme https://...)" class="w-full px-3.5 py-2.5 rounded-2xl bg-milk border border-chai-roasted/20 text-xs text-tapri outline-none"></textarea>
+      <button id="importLinkedInPasteBtn" type="button" class="w-full py-2.5 rounded-xl brew-btn text-xs font-semibold cursor-pointer">Parse &amp; Review Order</button>
+
+      <div class="rounded-2xl bg-parchment/70 border border-dashed border-chai-roasted/30 p-4 text-center space-y-2">
+        <a id="bookmarkletLink" href="#" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-chai-roasted/25 text-xs font-semibold">
+          ☕ Send to KarakChai (Backup)
         </a>
       </div>
     </div>
@@ -759,6 +814,188 @@
       let toastTimer = null;
       let focusSecondsLeft = 20 * 60;
       let focusInterval = null;
+
+      function updateTimerDisplay() {
+        const mins = Math.floor(focusSecondsLeft / 60);
+        const secs = focusSecondsLeft % 60;
+        const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (focusTimerDisplay) focusTimerDisplay.textContent = formatted;
+      }
+
+      function renderUpskill() {
+        if (!upskillGrid) return;
+        const totalSteps = upskillTracks.reduce((sum, t) => sum + (t.steps?.length || 0), 0);
+        const doneSteps = upskillTracks.reduce((sum, t) => sum + (t.steps?.filter(s => s.done).length || 0), 0);
+        if (upskillTotalBadge) upskillTotalBadge.textContent = `${doneSteps}/${totalSteps} tiny wins`;
+        if (upskillEncouragement) {
+          upskillEncouragement.textContent = doneSteps === 0
+            ? 'Zero pressure — pick just one checkbox today.'
+            : `Nice work! ${doneSteps} small step${doneSteps === 1 ? '' : 's'} done.`;
+        }
+
+        upskillGrid.innerHTML = upskillTracks.map(track => {
+          const steps = track.steps || [];
+          const done = steps.filter(s => s.done).length;
+          const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
+          return `
+            <div class="rounded-2xl bg-milk/85 border border-chai-roasted/15 p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-chai-light/70 text-chai-roasted">${esc(track.tag || 'Track')}</span>
+                  <h3 class="font-display text-base font-bold text-tapri mt-1">${esc(track.title)}</h3>
+                  <p class="text-xs text-tapri/60">${esc(track.subtitle || '')}</p>
+                </div>
+                ${track.url ? `<a href="${esc(track.url)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-chai-light/60 text-chai-dark text-xs font-bold">↗</a>` : ''}
+              </div>
+              <div class="w-full h-2 rounded-full bg-parchment overflow-hidden">
+                <div class="h-full bg-cardamom transition-all" style="width:${pct}%"></div>
+              </div>
+              <div class="space-y-1.5">
+                ${steps.map((step, idx) => `
+                  <label class="flex items-center gap-2 text-xs text-tapri cursor-pointer">
+                    <input type="checkbox" data-track-id="${track.id}" data-step-idx="${idx}" ${step.done ? 'checked' : ''} class="rounded accent-cardamom" />
+                    <span class="${step.done ? 'line-through text-tapri/45' : ''}">${esc(step.text)}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        upskillGrid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const track = upskillTracks.find(t => t.id === cb.dataset.trackId);
+            const idx = Number(cb.dataset.stepIdx);
+            if (track && track.steps[idx]) {
+              track.steps[idx].done = cb.checked;
+              saveUpskillTracks();
+              renderUpskill();
+            }
+          });
+        });
+      }
+
+      function bindDashboardEvents() {
+        dashboardContainer.querySelectorAll('[data-open-drawer]').forEach(el => {
+          el.addEventListener('click', () => openRecipeDrawer(el.dataset.openDrawer));
+        });
+        dashboardContainer.querySelectorAll('[data-status-id]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const item = apps.find(a => a.id === sel.dataset.statusId);
+            if (!item) return;
+            item.status = sel.value;
+            saveApps();
+            renderAll();
+            showToast(`Updated status to ${STATUS_META[sel.value]?.label || sel.value}`);
+          });
+        });
+        dashboardContainer.querySelectorAll('[data-cal-id]').forEach(btn => {
+          btn.addEventListener('click', () => openCalendarModal(btn.dataset.calId));
+        });
+        dashboardContainer.querySelectorAll('[data-edit-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = apps.find(a => a.id === btn.dataset.editId);
+            if (item) openEditModal(item);
+          });
+        });
+        dashboardContainer.querySelectorAll('[data-del-id]').forEach(btn => {
+          btn.addEventListener('click', () => openDeleteModal(btn.dataset.delId));
+        });
+      }
+
+      function openEditModal(existing, prefill = null) {
+        const d = existing || prefill || {};
+        document.getElementById('fieldId').value = existing ? existing.id : '';
+        document.getElementById('fieldRole').value = d.role || '';
+        document.getElementById('fieldOrg').value = d.organization || '';
+        document.getElementById('fieldCategory').value = d.category || 'Job';
+        document.getElementById('fieldStatus').value = d.status || 'Saved';
+        document.getElementById('fieldLocation').value = d.location || '';
+        document.getElementById('fieldDeadline').value = d.deadline || '';
+        document.getElementById('fieldCompensation').value = d.compensation || '';
+        document.getElementById('fieldContact').value = d.contact || '';
+        document.getElementById('fieldUrl').value = d.url || '';
+        document.getElementById('fieldNotes').value = d.notes || '';
+        modalTitle.textContent = existing ? 'Edit Application' : 'Confirm Application Details';
+        editModal.classList.remove('hidden');
+        editModal.classList.add('flex');
+      }
+
+      function openRecipeDrawer(id) {
+        const item = apps.find(a => a.id === id);
+        if (!item) return;
+        activeDrawerId = id;
+        document.getElementById('drawerRole').textContent = item.role;
+        document.getElementById('drawerOrg').textContent = item.organization;
+        document.getElementById('drawerLocation').textContent = item.location || '—';
+        document.getElementById('drawerComp').textContent = item.compensation || '—';
+        document.getElementById('drawerContact').textContent = item.contact || '—';
+        document.getElementById('drawerDeadlineText').textContent = item.deadline || 'No deadline';
+        drawerNotesTextarea.value = item.notes || '';
+        const openUrl = document.getElementById('drawerOpenUrl');
+        openUrl.href = item.url || '#';
+        drawerGcalLink.href = buildGoogleCalendarUrl(item);
+
+        const docs = item.docs || DEFAULT_CHECKLIST.map(text => ({ text, done: false }));
+        const doneCount = docs.filter(d => d.done).length;
+        document.getElementById('drawerDocsProgress').textContent = `${doneCount}/${docs.length} ready`;
+        const docsList = document.getElementById('drawerDocsList');
+        docsList.innerHTML = docs.map((doc, idx) => `
+          <label class="flex items-center gap-2.5 text-xs text-tapri cursor-pointer p-2 rounded-xl bg-milk border border-chai-roasted/10">
+            <input type="checkbox" data-doc-idx="${idx}" ${doc.done ? 'checked' : ''} class="rounded accent-cardamom" />
+            <span class="${doc.done ? 'line-through text-tapri/45' : ''}">${esc(doc.text)}</span>
+          </label>
+        `).join('');
+        docsList.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            item.docs = docs;
+            item.docs[Number(cb.dataset.docIdx)].done = cb.checked;
+            saveApps();
+            openRecipeDrawer(id);
+            renderDashboard();
+            bindDashboardEvents();
+          });
+        });
+
+        recipeDrawer.classList.remove('hidden');
+        recipeDrawer.classList.add('flex');
+      }
+
+      function openCalendarModal(id) {
+        const item = apps.find(a => a.id === id);
+        if (!item) return;
+        activeCalAppId = id;
+        calModalRole.textContent = `${item.role} — ${item.organization}`;
+        calModalDate.textContent = item.deadline ? `Deadline: ${item.deadline}` : 'No deadline set (defaults to +7 days)';
+        calModalGcalLink.href = buildGoogleCalendarUrl(item);
+        calendarModal.classList.remove('hidden');
+        calendarModal.classList.add('flex');
+      }
+
+      function openDeleteModal(id) {
+        const item = apps.find(a => a.id === id);
+        if (!item) return;
+        pendingDeleteId = id;
+        deleteModalLabel.textContent = `Remove "${item.role}" at ${item.organization}?`;
+        deleteModal.classList.remove('hidden');
+        deleteModal.classList.add('flex');
+      }
+
+      function setupBookmarklet() {
+        if (!bookmarkletLink) return;
+        const code = `javascript:void(location.href='${location.origin}${location.pathname}?role='+encodeURIComponent(document.title)+'&url='+encodeURIComponent(location.href))`;
+        bookmarkletLink.href = code;
+      }
+
+      function checkIncomingUrlParams() {
+        const params = new URLSearchParams(location.search);
+        const role = params.get('role');
+        const url = params.get('url');
+        if (role || url) {
+          openEditModal(null, { role: role || '', url: url || '', category: 'Job', status: 'Saved' });
+        }
+      }
+
       const categoryTabs = document.getElementById('categoryTabs');
       const dashboardContainer = document.getElementById('dashboardContainer');
       const searchInput = document.getElementById('searchInput');
@@ -899,6 +1136,7 @@
 
       // Smart URL + text parser (no backend needed)
       function parseSmartDetails(rawUrl, pageText) {
+        const cleanUrl = (rawUrl || '').trim();
         const result = {
           role: '',
           organization: '',
@@ -907,74 +1145,47 @@
           deadline: '',
           compensation: '',
           contact: '',
-          url: rawUrl || '',
+          url: cleanUrl, // Always preserve exact original URL
+          calendarSync: true,
           notes: pageText ? pageText.slice(0, 600) : ''
         };
 
-        const combined = `${rawUrl} ${pageText}`.toLowerCase();
-
-        // Category detection
+        const combined = `${cleanUrl} ${pageText}`.toLowerCase();
         if (/phd|doctorate|doctoral|dphil/i.test(combined)) result.category = 'PhD';
         else if (/y combinator|yc\b|startup|accelerator|founder|incubator|forward deployed/i.test(combined)) result.category = 'Startup';
         else if (/fellowship|grant|scholarship/i.test(combined)) result.category = 'Fellowship';
         else if (/intern|internship/i.test(combined)) result.category = 'Internship';
 
-        // Parse URL clues
-        if (rawUrl) {
-          try {
-            const u = new URL(rawUrl);
-            const host = u.hostname.replace(/^www\./, '');
-            const parts = u.pathname.split('/').filter(Boolean);
-
-            if (host.includes('linkedin.com')) {
-              result.organization = 'LinkedIn Listing';
-              const slug = parts.find(p => p.length > 8 && !/^\d+$/.test(p) && p !== 'view' && p !== 'jobs');
-              if (slug) result.role = slug.replace(/-\d+$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-            } else if (host.includes('greenhouse.io') || host.includes('lever.co')) {
-              if (parts[0]) result.organization = parts[0].replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-              if (parts.length > 1) {
-                const last = parts[parts.length - 1];
-                if (!/^[0-9a-f-]{12,}$/i.test(last)) {
-                  result.role = last.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-                }
-              }
-            } else if (host.includes('myworkdayjobs.com')) {
-              result.organization = host.split('.')[0].replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-              const slug = parts[parts.length - 1] || '';
-              result.role = slug.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-            } else {
-              const isUni = /\.(edu|ac\.[a-z]{2}|ch|de|edu\.pk)$/i.test(host);
-              if (isUni && result.category === 'Job') result.category = 'PhD';
-              const orgBase = host.split('.')[0] === 'careers' || host.split('.')[0] === 'jobs'
-                ? (host.split('.')[1] || host.split('.')[0])
-                : host.split('.')[0];
-              result.organization = orgBase.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-              const lastSlug = parts[parts.length - 1] || '';
-              if (lastSlug && !lastSlug.endsWith('.html')) {
-                result.role = lastSlug.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-              }
-            }
-          } catch {
-            // Keep basic defaults if URL isn't strict
-          }
+        // Extract exact title/org from pasted text first (e.g. "Role at Org" or "Role - Org")
+        const atMatch = pageText.match(/([A-Za-z0-9 /&()+-]{3,70})\s+(?:at|@)\s+([A-Za-z0-9 .&-]{2,50})/i);
+        if (atMatch) {
+          result.role = atMatch[1].trim();
+          result.organization = atMatch[2].trim();
         }
 
-        // Parse pasted page text clues
+        if (cleanUrl) {
+          try {
+            const u = new URL(cleanUrl);
+            const host = u.hostname.replace(/^www\./, '');
+            const parts = u.pathname.split('/').filter(Boolean);
+            if (!result.organization) {
+              const orgBase = host.includes('linkedin.com') ? 'LinkedIn' : host.split('.')[0];
+              result.organization = orgBase.replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            }
+            const slug = parts.find(p => p.length > 6 && !/^\d+$/.test(p) && !['jobs', 'view', 'posts', 'in'].includes(p));
+            if (!result.role && slug) {
+              result.role = decodeURIComponent(slug).replace(/-\d+$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+            }
+          } catch {}
+        }
+
         if (pageText) {
           const emailMatch = pageText.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
           if (emailMatch) result.contact = emailMatch[0];
-
-          const salaryMatch = pageText.match(/((?:\$|€|£|CHF|PKR|USD)\s?\d[\d,.]*(?:\s?[kK])?(?:\s?[-–to]+\s?(?:\$|€|£|CHF|PKR|USD)?\s?\d[\d,.]*(?:\s?[kK])?)?)/);
-          if (salaryMatch) result.compensation = salaryMatch[1];
-
           const isoDateMatch = pageText.match(/\b(202[5-9]-\d{2}-\d{2})\b/);
           if (isoDateMatch) result.deadline = isoDateMatch[1];
-
           if (/remote/i.test(pageText)) result.location = 'Remote';
-          const firstLine = pageText.split('\n').map(l => l.trim()).find(l => l.length > 4 && l.length < 90);
-          if (firstLine && !result.role) result.role = firstLine;
         }
-
         return result;
       }
 
@@ -1296,367 +1507,153 @@
         renderDashboard();
         bindDashboardEvents();
         renderUpskill();
+        renderCalendarPage();
       }
 
-      function renderUpskill() {
-        if (!upskillGrid) return;
-        let totalSteps = 0;
-        let doneSteps = 0;
+      function renderCalendarPage() {
+        const hardList = document.getElementById('calHardList');
+        const courseList = document.getElementById('calCourseList');
+        if (!hardList || !courseList) return;
 
-        upskillTracks.forEach(t => {
-          totalSteps += (t.steps || []).length;
-          doneSteps += (t.steps || []).filter(s => s.done).length;
-        });
-
-        upskillTotalBadge.textContent = `${doneSteps}/${totalSteps} tiny wins`;
-        if (doneSteps > 0) {
-          const msgSpan = upskillEncouragement.querySelector('span');
-          if (msgSpan) {
-            msgSpan.innerHTML = doneSteps === totalSteps
-              ? '🎉 <strong>All tiny wins done!</strong> Pour yourself a fresh cup of karak chai.'
-              : `☕ <strong>${doneSteps} step${doneSteps === 1 ? '' : 's'} done!</strong> You showed up today—that matters.`;
-          }
-        }
-
-        upskillGrid.innerHTML = upskillTracks.map(track => {
-          const steps = track.steps || [];
-          const done = steps.filter(s => s.done).length;
-          const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
+        const hardApps = apps.filter(a => a.deadline);
+        hardList.innerHTML = hardApps.length ? hardApps.map(a => {
+          const synced = a.calendarSync !== false;
           return `
-            <div class="rounded-2xl bg-white/80 border border-chai-roasted/15 p-4 sm:p-5 space-y-3.5">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <span class="dhaba-sign inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full mb-1.5">${esc(track.tag)}</span>
-                  <h3 class="font-display text-base font-bold text-tapri">${esc(track.title)}</h3>
-                  <p class="text-[11px] text-tapri/55">${esc(track.subtitle)}</p>
-                  ${track.url ? `<a href="${esc(track.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-chai-roasted hover:text-chai-dark underline underline-offset-2 mt-1">Open original link ↗</a>` : ''}
-                </div>
-                <span class="text-xs font-bold text-cardamom">${pct}%</span>
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-chai-roasted/15 text-xs">
+              <div class="min-w-0">
+                <a href="${esc(a.url || '#')}" target="_blank" rel="noopener noreferrer" class="font-semibold text-tapri hover:text-chai-roasted truncate block">${esc(a.role)} ↗</a>
+                <span class="text-[11px] text-tapri/55">${esc(a.organization)} · Due ${esc(a.deadline)}</span>
               </div>
-
-              <!-- Progress Bar -->
-              <div class="w-full h-2 rounded-full bg-parchment overflow-hidden">
-                <div class="h-full rounded-full bg-cardamom transition-all duration-300" style="width:${pct}%"></div>
-              </div>
-
-              <!-- Bite-sized Checkboxes -->
-              <div class="space-y-2">
-                ${steps.map((step, idx) => `
-                  <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-milk/80 border border-chai-roasted/10 hover:border-cardamom/35 transition cursor-pointer">
-                    <input type="checkbox" data-track-id="${track.id}" data-step-idx="${idx}" ${step.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#5F7161] cursor-pointer shrink-0" />
-                    <span class="text-xs leading-snug ${step.done ? 'line-through text-tapri/45' : 'text-tapri'}">${esc(step.text)}</span>
-                  </label>
-                `).join('')}
-              </div>
-
-              <!-- Quick add tiny step -->
-              <form data-add-step-form="${track.id}" class="flex gap-2 pt-1">
-                <input type="text" placeholder="+ Add a tiny step..." class="flex-1 px-3 py-1.5 rounded-xl bg-milk border border-chai-roasted/15 focus:border-cardamom outline-none text-xs text-tapri placeholder:text-tapri/40" />
-                <button type="submit" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-parchment border border-chai-roasted/20 text-chai-roasted hover:bg-chai-light/60 transition cursor-pointer">Add</button>
-              </form>
+              <button type="button" data-cal-toggle="${a.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold cursor-pointer ${synced ? 'bg-cardamom/15 text-cardamom' : 'bg-tapri/10 text-tapri/55'}">
+                ${synced ? 'On Calendar' : 'Off'}
+              </button>
             </div>
           `;
-        }).join('');
+        }).join('') : '<p class="text-xs text-tapri/50">No hard deadlines yet.</p>';
 
-        upskillGrid.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-          cb.addEventListener('change', (e) => {
-            const track = upskillTracks.find(t => t.id === e.target.dataset.trackId);
-            if (!track) return;
-            const idx = Number(e.target.dataset.stepIdx);
-            track.steps[idx].done = e.target.checked;
-            saveUpskillTracks();
-            renderUpskill();
-            if (e.target.checked) showToast('Tiny win logged! ☕');
-          });
-        });
-
-        upskillGrid.querySelectorAll('[data-add-step-form]').forEach(form => {
-          form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const input = form.querySelector('input');
-            const text = input.value.trim();
-            if (!text) return;
-            const track = upskillTracks.find(t => t.id === form.dataset.addStepForm);
-            if (!track) return;
-            track.steps.push({ text, done: false });
-            saveUpskillTracks();
-            renderUpskill();
-            showToast('Step added!');
-          });
-        });
-      }
-
-      function updateTimerDisplay() {
-        const mins = String(Math.floor(focusSecondsLeft / 60)).padStart(2, '0');
-        const secs = String(focusSecondsLeft % 60).padStart(2, '0');
-        focusTimerDisplay.textContent = `${mins}:${secs}`;
-      }
-
-      function bindDashboardEvents() {
-        dashboardContainer.querySelectorAll('[data-open-drawer]').forEach(el => {
-          el.addEventListener('click', () => openDrawer(el.dataset.openDrawer));
-        });
-
-        dashboardContainer.querySelectorAll('[data-status-id]').forEach(sel => {
-          sel.addEventListener('change', (e) => {
-            const item = apps.find(a => a.id === e.target.dataset.statusId);
-            if (!item) return;
-            item.status = e.target.value;
-            saveApps();
-            renderAll();
-            const meta = STATUS_META[item.status];
-            showToast(`Marked as "${meta.label}" (${meta.subtitle})`);
-          });
-        });
-
-        dashboardContainer.querySelectorAll('[data-cal-id]').forEach(btn => {
-          btn.addEventListener('click', () => openCalendarModal(btn.dataset.calId));
-        });
-
-        dashboardContainer.querySelectorAll('[data-edit-id]').forEach(btn => {
-          btn.addEventListener('click', () => openEditModal(btn.dataset.editId));
-        });
-
-        dashboardContainer.querySelectorAll('[data-del-id]').forEach(btn => {
-          btn.addEventListener('click', () => openDeleteModal(btn.dataset.delId));
-        });
-      }
-
-      // Modal & Drawer helpers
-      function openEditModal(id = null, prefill = null) {
-        const isEdit = Boolean(id);
-        const existing = isEdit ? apps.find(a => a.id === id) : null;
-        const data = existing || prefill || {};
-
-        document.getElementById('fieldId').value = existing ? existing.id : '';
-        document.getElementById('fieldRole').value = data.role || '';
-        document.getElementById('fieldOrg').value = data.organization || '';
-        document.getElementById('fieldCategory').value = data.category || 'Job';
-        document.getElementById('fieldStatus').value = data.status || 'Saved';
-        document.getElementById('fieldLocation').value = data.location || '';
-        document.getElementById('fieldDeadline').value = data.deadline || '';
-        document.getElementById('fieldCompensation').value = data.compensation || '';
-        document.getElementById('fieldContact').value = data.contact || '';
-        document.getElementById('fieldUrl').value = data.url || '';
-        document.getElementById('fieldNotes').value = data.notes || '';
-
-        modalBadge.textContent = isEdit ? 'Edit Order' : (prefill ? 'Auto-Fetched Order' : 'New Order');
-        modalTitle.textContent = isEdit ? 'Update Application Details' : 'Confirm Application Details';
-
-        editModal.classList.remove('hidden');
-        editModal.classList.add('flex');
-      }
-
-      function closeEditModal() {
-        editModal.classList.add('hidden');
-        editModal.classList.remove('flex');
-      }
-
-      function openDrawer(id) {
-        const item = apps.find(a => a.id === id);
-        if (!item) return;
-        activeDrawerId = id;
-
-        const catCls = CATEGORY_META[item.category] || CATEGORY_META.Job;
-        document.getElementById('drawerCategoryBadge').innerHTML =
-          `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border ${catCls}">${esc(item.category)}</span>`;
-        document.getElementById('drawerRole').textContent = item.role;
-        document.getElementById('drawerOrg').textContent = item.organization;
-        document.getElementById('drawerLocation').textContent = item.location || '—';
-        document.getElementById('drawerComp').textContent = item.compensation || '—';
-        document.getElementById('drawerContact').textContent = item.contact || '—';
-        document.getElementById('drawerDeadlineText').textContent = item.deadline || 'No deadline';
-        drawerGcalLink.href = buildGoogleCalendarUrl(item);
-
-        const openUrlEl = document.getElementById('drawerOpenUrl');
-        if (item.url) {
-          openUrlEl.href = item.url;
-          openUrlEl.classList.remove('opacity-40', 'pointer-events-none');
-        } else {
-          openUrlEl.href = '#';
-          openUrlEl.classList.add('opacity-40', 'pointer-events-none');
-        }
-
-        drawerNotesTextarea.value = item.notes || '';
-        renderDrawerDocs(item);
-
-        recipeDrawer.classList.remove('hidden');
-        recipeDrawer.classList.add('flex');
-      }
-
-      function renderDrawerDocs(item) {
-        if (!Array.isArray(item.docs) || !item.docs.length) {
-          item.docs = DEFAULT_CHECKLIST.map(label => ({ text: label, done: false }));
-        }
-        const doneCount = item.docs.filter(d => d.done).length;
-        document.getElementById('drawerDocsProgress').textContent = `${doneCount}/${item.docs.length} ready`;
-
-        const listEl = document.getElementById('drawerDocsList');
-        listEl.innerHTML = item.docs.map((doc, idx) => `
-          <label class="flex items-center gap-3 p-3 rounded-xl bg-milk border border-chai-roasted/12 hover:border-chai-caramel/35 transition cursor-pointer">
-            <input type="checkbox" data-doc-idx="${idx}" ${doc.done ? 'checked' : ''} class="w-4 h-4 rounded accent-[#5F7161] cursor-pointer" />
-            <span class="text-xs font-medium ${doc.done ? 'line-through text-tapri/45' : 'text-tapri'}">${esc(doc.text)}</span>
-          </label>
+        courseList.innerHTML = upskillTracks.map(t => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-chai-roasted/15 text-xs">
+            <div class="min-w-0">
+              <a href="${esc(t.url || '#')}" target="_blank" rel="noopener noreferrer" class="font-semibold text-tapri hover:text-cardamom truncate block">${esc(t.title)} ↗</a>
+              <span class="text-[11px] text-tapri/55">Self-paced · Excluded from hard deadline alerts</span>
+            </div>
+            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-parchment text-chai-roasted">Separate</span>
+          </div>
         `).join('');
 
-        listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
-          cb.addEventListener('change', (e) => {
-            const idx = Number(e.target.dataset.docIdx);
-            item.docs[idx].done = e.target.checked;
+        hardList.querySelectorAll('[data-cal-toggle]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = apps.find(a => a.id === btn.dataset.calToggle);
+            if (!item) return;
+            item.calendarSync = item.calendarSync === false ? true : false;
             saveApps();
-            renderDrawerDocs(item);
-            renderAll();
+            renderCalendarPage();
+            showToast(item.calendarSync ? 'Kept on calendar sync' : 'Removed from calendar sync');
           });
         });
       }
 
-      function closeDrawer() {
-        recipeDrawer.classList.add('hidden');
-        recipeDrawer.classList.remove('flex');
-        activeDrawerId = null;
-      }
-
-      function openCalendarModal(id) {
-        const item = apps.find(a => a.id === id);
-        if (!item) return;
-        activeCalAppId = id;
-        calModalRole.textContent = `${item.role} — ${item.organization}`;
-        calModalDate.textContent = item.deadline ? `Deadline: ${item.deadline}` : 'No deadline set (defaults to 7 days from now)';
-        calModalGcalLink.href = buildGoogleCalendarUrl(item);
-        calendarModal.classList.remove('hidden');
-        calendarModal.classList.add('flex');
-      }
-
-      function closeCalendarModal() {
-        calendarModal.classList.add('hidden');
-        calendarModal.classList.remove('flex');
-        activeCalAppId = null;
-      }
-
-      function openDeleteModal(id) {
-        const item = apps.find(a => a.id === id);
-        if (!item) return;
-        pendingDeleteId = id;
-        deleteModalLabel.textContent = `"${item.role}" at ${item.organization} will be removed.`;
-        deleteModal.classList.remove('hidden');
-        deleteModal.classList.add('flex');
-      }
-
-      function closeDeleteModal() {
-        deleteModal.classList.add('hidden');
-        deleteModal.classList.remove('flex');
-        pendingDeleteId = null;
-      }
-
-      function exportToCsv() {
-        if (!apps.length) {
-          showToast('Nothing to export yet!');
-          return;
-        }
-        const headers = ['Role', 'Organization', 'Category', 'Status', 'Location', 'Deadline', 'Compensation', 'Contact', 'URL', 'Notes'];
-        const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-        const rows = apps.map(a => [
-          a.role,
-          a.organization,
-          a.category,
-          STATUS_META[a.status]?.label || a.status,
-          a.location,
-          a.deadline,
-          a.compensation,
-          a.contact,
-          a.url,
-          a.notes
-        ].map(csvCell).join(','));
-
-        const csv = [headers.join(','), ...rows].join('\r\n');
-        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(blob);
-        link.download = 'karakchai-applications.csv';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-        showToast('Exported CSV!');
-      }
-
-      function setupBookmarklet() {
-        const baseUrl = window.location.href.split('?')[0].split('#')[0];
-        const code = `javascript:(function(){var u=encodeURIComponent(location.href);var t=encodeURIComponent(document.title);var s=encodeURIComponent((window.getSelection?window.getSelection().toString():'').slice(0,500));window.open('${baseUrl}?url='+u+'&title='+t+'&text='+s,'_blank');})();`;
-        bookmarkletLink.href = code;
-        bookmarkletLink.dataset.code = code;
-      }
-
-      function checkIncomingUrlParams() {
-        const params = new URLSearchParams(window.location.search);
-        const incomingUrl = params.get('url');
-        const incomingTitle = params.get('title');
-        const incomingText = params.get('text');
-        if (!incomingUrl && !incomingTitle) return;
-
-        const parsed = parseSmartDetails(incomingUrl || '', `${incomingTitle || ''}\n${incomingText || ''}`.trim());
-        if (incomingTitle && !parsed.role) parsed.role = incomingTitle.replace(/\s*\|\s*LinkedIn.*$/i, '').trim();
-        openEditModal(null, parsed);
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-
-      // Event Listeners
-      togglePasteTextBtn.addEventListener('click', () => {
-        const hidden = pasteTextWrapper.classList.toggle('hidden');
-        togglePasteChevron.style.transform = hidden ? 'rotate(0deg)' : 'rotate(180deg)';
+      // Page navigation + Dark/Light toggle + URL track parser + LinkedIn paste import
+      document.querySelectorAll('.page-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const page = btn.dataset.page;
+          document.getElementById('pageApps').classList.toggle('hidden', page !== 'apps');
+          document.getElementById('pageSkills').classList.toggle('hidden', page !== 'skills');
+          document.getElementById('pageCalendar').classList.toggle('hidden', page !== 'calendar');
+          document.querySelectorAll('.page-tab').forEach(b => {
+            const active = b.dataset.page === page;
+            b.className = `page-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold cursor-pointer ${active ? 'bg-chai-roasted text-milk' : 'text-tapri/70 hover:bg-parchment'}`;
+          });
+          if (page === 'calendar') renderCalendarPage();
+        });
       });
 
-      autoFetchForm.addEventListener('submit', (e) => {
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const savedTheme = localStorage.getItem('karakchai_theme') || 'light';
+      function applyTheme(mode) {
+        document.documentElement.classList.toggle('dark', mode === 'dark');
+        document.getElementById('themeIcon').textContent = mode === 'dark' ? '☀️' : '🌙';
+        document.getElementById('themeLabel').textContent = mode === 'dark' ? 'Light' : 'Dark';
+        localStorage.setItem('karakchai_theme', mode);
+      }
+      applyTheme(savedTheme);
+      themeToggleBtn.addEventListener('click', () => {
+        applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+      });
+
+      document.getElementById('addTrackUrlForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
-        const rawUrl = urlInput.value.trim();
-        const pageText = pageTextInput.value.trim();
-        if (!rawUrl && !pageText) {
-          showToast('Paste a URL or page text first!');
-          return;
-        }
-        const parsed = parseSmartDetails(rawUrl, pageText);
+        const input = document.getElementById('trackUrlInput');
+        const raw = (input?.value || '').trim();
+        if (!raw) return;
+        let title = 'Custom Course Track';
+        try {
+          const u = new URL(raw);
+          const slug = u.pathname.split('/').filter(Boolean).pop() || u.hostname;
+          title = decodeURIComponent(slug).replace(/[-_]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        } catch {}
+        upskillTracks.unshift({
+          id: `track-${Date.now()}`,
+          title,
+          subtitle: 'Self-paced · added from URL',
+          tag: 'URL Track',
+          url: raw,
+          steps: [
+            { text: 'Skim syllabus & pick 1 starter module', done: false },
+            { text: 'Complete 1 hands-on mini exercise', done: false }
+          ]
+        });
+        saveUpskillTracks();
+        renderUpskill();
+        renderCalendarPage();
+        input.value = '';
+        showToast('Added self-paced track with exact URL!');
+      });
+
+      document.getElementById('importLinkedInPasteBtn')?.addEventListener('click', () => {
+        const raw = (document.getElementById('linkedinPasteInput')?.value || '').trim();
+        if (!raw) return;
+        const urlMatch = raw.match(/https?:\/\/\S+/i);
+        const parsed = parseSmartDetails(urlMatch ? urlMatch[0] : '', raw);
+        clipperModal.classList.add('hidden');
+        clipperModal.classList.remove('flex');
         openEditModal(null, parsed);
       });
 
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderDashboard();
-        bindDashboardEvents();
+      const savedEmbed = localStorage.getItem('karakchai_gcal_embed') || '';
+      if (savedEmbed) {
+        document.getElementById('gcalEmbedInput').value = savedEmbed;
+        document.getElementById('gcalIframe').src = savedEmbed;
+        document.getElementById('gcalEmbedWrap').classList.remove('hidden');
+      }
+      document.getElementById('saveGcalEmbedBtn')?.addEventListener('click', () => {
+        const val = (document.getElementById('gcalEmbedInput').value || '').trim();
+        localStorage.setItem('karakchai_gcal_embed', val);
+        if (val) {
+          document.getElementById('gcalIframe').src = val;
+          document.getElementById('gcalEmbedWrap').classList.remove('hidden');
+          showToast('Google Calendar embed loaded!');
+        }
       });
 
-      statusFilter.addEventListener('change', (e) => {
-        activeStatus = e.target.value;
-        renderDashboard();
-        bindDashboardEvents();
+      // Core form, filter, drawer & modal listeners
+      autoFetchForm?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const parsed = parseSmartDetails(urlInput.value, pageTextInput.value);
+        openEditModal(null, parsed);
       });
-
-      viewTableBtn.addEventListener('click', () => {
-        viewMode = 'table';
-        viewTableBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#FFFDF9] text-chai-roasted shadow-sm cursor-pointer';
-        viewCardsBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-tapri/60 hover:text-chai-roasted cursor-pointer';
-        renderDashboard();
-        bindDashboardEvents();
+      togglePasteTextBtn?.addEventListener('click', () => {
+        pasteTextWrapper.classList.toggle('hidden');
+        togglePasteChevron.classList.toggle('rotate-180');
       });
-
-      viewCardsBtn.addEventListener('click', () => {
-        viewMode = 'cards';
-        viewCardsBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-[#FFFDF9] text-chai-roasted shadow-sm cursor-pointer';
-        viewTableBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition text-tapri/60 hover:text-chai-roasted cursor-pointer';
-        renderDashboard();
-        bindDashboardEvents();
-      });
-
-      manualAddBtn.addEventListener('click', () => openEditModal(null, null));
-      exportCsvBtn.addEventListener('click', exportToCsv);
-
-      closeModalBtn.addEventListener('click', closeEditModal);
-      cancelModalBtn.addEventListener('click', closeEditModal);
-      editModal.addEventListener('click', (e) => { if (e.target === editModal) closeEditModal(); });
-
-      applicationForm.addEventListener('submit', (e) => {
+      manualAddBtn?.addEventListener('click', () => openEditModal(null));
+      closeModalBtn?.addEventListener('click', () => { editModal.classList.add('hidden'); editModal.classList.remove('flex'); });
+      cancelModalBtn?.addEventListener('click', () => { editModal.classList.add('hidden'); editModal.classList.remove('flex'); });
+      applicationForm?.addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('fieldId').value;
         const payload = {
+          id: id || `app-${Date.now()}`,
           role: document.getElementById('fieldRole').value.trim(),
           organization: document.getElementById('fieldOrg').value.trim(),
           category: document.getElementById('fieldCategory').value,
@@ -1666,121 +1663,82 @@
           compensation: document.getElementById('fieldCompensation').value.trim(),
           contact: document.getElementById('fieldContact').value.trim(),
           url: document.getElementById('fieldUrl').value.trim(),
-          notes: document.getElementById('fieldNotes').value.trim()
+          notes: document.getElementById('fieldNotes').value.trim(),
+          calendarSync: true,
+          docs: id ? (apps.find(a => a.id === id)?.docs || DEFAULT_CHECKLIST.map(text => ({ text, done: false }))) : DEFAULT_CHECKLIST.map(text => ({ text, done: false })),
+          createdAt: id ? (apps.find(a => a.id === id)?.createdAt || Date.now()) : Date.now()
         };
-
-        if (!payload.role || !payload.organization) {
-          showToast('Role and Organization are required.');
-          return;
-        }
-
-        if (id) {
-          const existing = apps.find(a => a.id === id);
-          if (existing) Object.assign(existing, payload);
-          showToast('Order updated!');
-        } else {
-          apps.unshift({
-            id: `app-${Date.now()}`,
-            ...payload,
-            docs: DEFAULT_CHECKLIST.map(label => ({ text: label, done: false })),
-            createdAt: Date.now()
-          });
-          urlInput.value = '';
-          pageTextInput.value = '';
-          showToast('Added to KarakChai!');
-        }
-
+        if (id) apps = apps.map(a => a.id === id ? payload : a);
+        else apps.unshift(payload);
         saveApps();
-        closeEditModal();
+        editModal.classList.add('hidden');
+        editModal.classList.remove('flex');
         renderAll();
-        if (activeDrawerId && activeDrawerId === id) openDrawer(id);
+        showToast('Saved to Khokha!');
       });
 
-      closeDrawerBtn.addEventListener('click', closeDrawer);
-      recipeDrawer.addEventListener('click', (e) => { if (e.target === recipeDrawer) closeDrawer(); });
-
-      drawerNotesTextarea.addEventListener('input', () => {
-        if (!activeDrawerId) return;
+      closeDrawerBtn?.addEventListener('click', () => { recipeDrawer.classList.add('hidden'); recipeDrawer.classList.remove('flex'); });
+      drawerNotesTextarea?.addEventListener('input', () => {
         const item = apps.find(a => a.id === activeDrawerId);
         if (!item) return;
         item.notes = drawerNotesTextarea.value;
+        saveApps();
         clearTimeout(notesTimer);
-        notesTimer = setTimeout(() => {
-          saveApps();
-          drawerNotesSaved.style.opacity = '1';
-          setTimeout(() => { drawerNotesSaved.style.opacity = '0'; }, 1400);
-        }, 350);
+        drawerNotesSaved.classList.remove('opacity-0');
+        notesTimer = setTimeout(() => drawerNotesSaved.classList.add('opacity-0'), 1200);
       });
-
-      drawerEditBtn.addEventListener('click', () => {
-        if (activeDrawerId) openEditModal(activeDrawerId);
+      drawerEditBtn?.addEventListener('click', () => {
+        const item = apps.find(a => a.id === activeDrawerId);
+        recipeDrawer.classList.add('hidden');
+        recipeDrawer.classList.remove('flex');
+        if (item) openEditModal(item);
       });
-
-      drawerDeleteBtn.addEventListener('click', () => {
-        if (activeDrawerId) openDeleteModal(activeDrawerId);
-      });
-
-      drawerIcsBtn.addEventListener('click', () => {
+      drawerDeleteBtn?.addEventListener('click', () => { if (activeDrawerId) openDeleteModal(activeDrawerId); });
+      drawerIcsBtn?.addEventListener('click', () => {
         const item = apps.find(a => a.id === activeDrawerId);
         if (item) downloadIcsReminder(item);
       });
 
-      openClipperBtn.addEventListener('click', () => {
-        setupBookmarklet();
-        clipperModal.classList.remove('hidden');
-        clipperModal.classList.add('flex');
-      });
-      closeClipperBtn.addEventListener('click', () => {
-        clipperModal.classList.add('hidden');
-        clipperModal.classList.remove('flex');
-      });
-      doneClipperBtn.addEventListener('click', () => {
-        clipperModal.classList.add('hidden');
-        clipperModal.classList.remove('flex');
-      });
-      clipperModal.addEventListener('click', (e) => {
-        if (e.target === clipperModal) {
-          clipperModal.classList.add('hidden');
-          clipperModal.classList.remove('flex');
-        }
-      });
-
-      copyBookmarkletBtn.addEventListener('click', () => {
-        const code = bookmarkletLink.dataset.code || '';
-        const ta = document.createElement('textarea');
-        ta.value = code;
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Bookmarklet code copied!');
-        } catch {
-          showToast('Copy failed — drag the button instead.');
-        }
-        document.body.removeChild(ta);
-      });
-
-      closeCalModalBtn.addEventListener('click', closeCalendarModal);
-      calendarModal.addEventListener('click', (e) => { if (e.target === calendarModal) closeCalendarModal(); });
-      calModalIcsBtn.addEventListener('click', () => {
+      openClipperBtn?.addEventListener('click', () => { clipperModal.classList.remove('hidden'); clipperModal.classList.add('flex'); });
+      closeClipperBtn?.addEventListener('click', () => { clipperModal.classList.add('hidden'); clipperModal.classList.remove('flex'); });
+      closeCalModalBtn?.addEventListener('click', () => { calendarModal.classList.add('hidden'); calendarModal.classList.remove('flex'); });
+      calModalIcsBtn?.addEventListener('click', () => {
         const item = apps.find(a => a.id === activeCalAppId);
         if (item) downloadIcsReminder(item);
       });
 
-      cancelDeleteBtn.addEventListener('click', closeDeleteModal);
-      deleteModal.addEventListener('click', (e) => { if (e.target === deleteModal) closeDeleteModal(); });
-      confirmDeleteBtn.addEventListener('click', () => {
+      cancelDeleteBtn?.addEventListener('click', () => { deleteModal.classList.add('hidden'); deleteModal.classList.remove('flex'); pendingDeleteId = null; });
+      confirmDeleteBtn?.addEventListener('click', () => {
         if (!pendingDeleteId) return;
         apps = apps.filter(a => a.id !== pendingDeleteId);
         saveApps();
-        if (activeDrawerId === pendingDeleteId) closeDrawer();
-        closeDeleteModal();
+        deleteModal.classList.add('hidden');
+        deleteModal.classList.remove('flex');
+        recipeDrawer.classList.add('hidden');
+        recipeDrawer.classList.remove('flex');
+        pendingDeleteId = null;
         renderAll();
-        showToast('Cup removed.');
+        showToast('Removed from Khokha.');
       });
 
-      // Init
-      focusTimerToggleBtn.addEventListener('click', () => {
+      searchInput?.addEventListener('input', () => { searchQuery = searchInput.value; renderDashboard(); bindDashboardEvents(); });
+      statusFilter?.addEventListener('change', () => { activeStatus = statusFilter.value; renderDashboard(); bindDashboardEvents(); });
+      viewTableBtn?.addEventListener('click', () => { viewMode = 'table'; renderDashboard(); bindDashboardEvents(); });
+      viewCardsBtn?.addEventListener('click', () => { viewMode = 'cards'; renderDashboard(); bindDashboardEvents(); });
+      exportCsvBtn?.addEventListener('click', () => {
+        const rows = [['Role', 'Organization', 'Category', 'Status', 'Deadline', 'URL']];
+        apps.forEach(a => rows.push([a.role, a.organization, a.category, a.status, a.deadline || '', a.url || '']));
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'karakchai-applications.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+        showToast('Exported CSV!');
+      });
+
+      focusTimerToggleBtn?.addEventListener('click', () => {
         if (focusInterval) {
           clearInterval(focusInterval);
           focusInterval = null;
@@ -1789,25 +1747,21 @@
         }
         focusTimerToggleBtn.textContent = 'Pause';
         focusInterval = setInterval(() => {
-          if (focusSecondsLeft <= 0) {
+          focusSecondsLeft = Math.max(0, focusSecondsLeft - 1);
+          updateTimerDisplay();
+          if (focusSecondsLeft === 0) {
             clearInterval(focusInterval);
             focusInterval = null;
             focusTimerToggleBtn.textContent = 'Start';
-            focusSecondsLeft = 20 * 60;
-            updateTimerDisplay();
-            showToast('Chai break! 20 minutes done—celebrate that win ☕');
-            return;
+            showToast('20-min chai break complete!');
           }
-          focusSecondsLeft -= 1;
-          updateTimerDisplay();
         }, 1000);
       });
-
-      focusTimerResetBtn.addEventListener('click', () => {
+      focusTimerResetBtn?.addEventListener('click', () => {
         clearInterval(focusInterval);
         focusInterval = null;
         focusSecondsLeft = 20 * 60;
-        focusTimerToggleBtn.textContent = 'Start';
+        if (focusTimerToggleBtn) focusTimerToggleBtn.textContent = 'Start';
         updateTimerDisplay();
       });
 
