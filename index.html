@@ -663,6 +663,14 @@
       <div class="space-y-2.5">
         <button id="calModalIcsBtn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold brew-btn flex items-center justify-center gap-2 cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+          </svg>
+          Download .ics Reminder
+        </button>
+        <a id="calModalGcalLink" href="#" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold bg-cardamom text-white flex items-center justify-center gap-2 hover:brightness-105 transition">
+          Open in Google Calendar
+        </a>
+      </div>
       <p class="text-xs text-tapri/65">
         LinkedIn blocks saved-list APIs and often strips bookmarklets. Best working way: <strong>1)</strong> Copy-paste a LinkedIn job/post below to auto-parse, or <strong>2)</strong> drag the bookmarklet as a backup.
       </p>
@@ -670,7 +678,7 @@
       <button id="importLinkedInPasteBtn" type="button" class="w-full py-2.5 rounded-xl brew-btn text-xs font-semibold cursor-pointer">Parse &amp; Review Order</button>
 
       <div class="rounded-2xl bg-parchment/70 border border-dashed border-chai-roasted/30 p-4 text-center space-y-2">
-        <a id="bookmarkletLink" href="#" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-chai-roasted/25 text-xs font-semibold">
+        <a id="bookmarkletBackupLink" href="#" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-chai-roasted/25 text-xs font-semibold">
           ☕ Send to KarakChai (Backup)
         </a>
       </div>
