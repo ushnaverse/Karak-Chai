@@ -21,16 +21,19 @@ A calm, forgiving, dhaba-inspired workspace that:
 ## Tech
 - HTML, Tailwind CSS and Google Fonts via CDN, custom CSS, vanilla JS
 - GitHub Pages, from the root of `main`
-- localStorage keys: `karakchai_applications_v1`, `karakchai_upskill_v1`, `karakchai_theme`, `karakchai_gcal_embed`
+- localStorage keys: `karakchai_applications_v1`, `karakchai_upskill_v1`, `karakchai_theme`, `karakchai_gcal_embed`, `karakchai_reader` (`on` once Jina Reader is allowed). A list that can't be parsed is copied to `<key>_unreadable` before a fresh one is written.
 
 ## Look
-Terracotta, brass, cardamom and parchment, truck-art trim, dark and light modes.
+A painted dhaba signboard: deep cardamom header, brass lettering, truck-art trim, parchment page, terracotta buttons. Fonts are Rozha One (headings), Hind (text) and Noto Nastaliq Urdu. The list reads like a dhaba menu with dotted leaders; Tray cards are torn order slips; statuses are chai glasses that fill up.
+- Every colour is a CSS variable at the top of `<style>`, listed once for light and once for dark. Use `text-ink`, `text-soft`, `bg-surface` and so on, never fixed colours, so dark mode keeps working.
+- Avoid gradients, pill badges, emoji icons, glass blur and big rounded cards.
 
 ## Features
-- **Applications:** URL/text smart parser. Tabs: All, Job, PhD, Startup, Fellowship, Internship. Statuses: Draft, Applied, Interview, Offer, Rejected, with chai subtitles (Draft is stored as `Saved`). Menu (table) and Tray (card) views, original links (↗), CSV export. Recipe Book drawer with document checklists and auto-saving notes.
-- **Skill Tapri:** self-paced tracks with small checkboxes, progress bars and a URL-based track builder. Preloaded with Claude Free AI Skills and Forward Deployed Program. Never mixed with hard deadlines.
-- **Calendar:** hard deadlines, with a per-item On Calendar/Off toggle (saved as `calendarSync`; it does not yet affect exports or links), shown apart from self-paced courses. `.ics` export with 2-day and 1-day alerts, Google Calendar add links, optional embed.
-- **LinkedIn import:** paste parser, plus a bookmarklet backup.
+- **Applications:** one box takes a link, post text or both. Categories (stored values): Job, Internship, Startup, Hackathon, Game Jam, PhD, Masters (shown as Master's), Fellowship, Unsorted (shown as Not sure). Statuses: Draft (stored as `Saved`), Applied, Interview, Offer, Rejected, with chai subtitles. Menu and Tray views, exact original links (↗), CSV export. The Recipe Book drawer holds the full `description`, checklist, notes and reminder.
+- **Reading links:** a static page can't read most sites. Greenhouse, Lever, Ashby and SmartRecruiters links are read from their public job APIs. Other public links can go through Jina Reader, only after the person agrees. LinkedIn links need the text pasted, or the bookmark button.
+- **Import posts:** a `.json` file (an array, or `{"items": [...]}`), a CSV, or pasted posts split by `---`. Shows a preview, skips links already saved, never replaces. Extra fields such as `descriptionStatus`, `savedDate`, `source` and `flags` are kept. Backups use the same format.
+- **Skill Tapri:** self-paced tracks with small checkboxes, progress bars, a track builder and a 20-minute focus timer. Never mixed with hard deadlines.
+- **Calendar:** hard deadlines with an On calendar/Off switch (`calendarSync`). Off items are left out of `.ics` downloads and lose their reminder links. `.ics` files alert 2 days and 1 day before. Optional Google Calendar embed.
 
 ## Before you finish
 Check that existing saved data still loads, both themes work, and links are unchanged. Tell me what to click to test it.
