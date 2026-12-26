@@ -21,19 +21,23 @@ A calm, forgiving, dhaba-inspired workspace that:
 ## Tech
 - HTML, Tailwind CSS and Google Fonts via CDN, custom CSS, vanilla JS
 - GitHub Pages, from the root of `main`
-- localStorage keys: `karakchai_applications_v1`, `karakchai_upskill_v1`, `karakchai_theme`, `karakchai_gcal_embed`, `karakchai_reader` (`on` once Jina Reader is allowed). A list that can't be parsed is copied to `<key>_unreadable` before a fresh one is written.
+- localStorage keys: `karakchai_applications_v1`, `karakchai_upskill_v1`, `karakchai_theme`, `karakchai_gcal_embed`, `karakchai_reader` (`on` once Jina Reader is allowed), `karakchai_motion` (`off` when paused), `karakchai_brew` (today's small steps, `{day, n}`), `karakchai_board_v1` (`{notes, events, copiedOn}`). A list that can't be parsed is copied to `<key>_unreadable` before a fresh one is written.
 
 ## Look
-A painted dhaba signboard: deep cardamom header, brass lettering, truck-art trim, parchment page, terracotta buttons. Fonts are Rozha One (headings), Hind (text) and Noto Nastaliq Urdu. The list reads like a dhaba menu with dotted leaders; Tray cards are torn order slips; statuses are chai glasses that fill up.
-- Every colour is a CSS variable at the top of `<style>`, listed once for light and once for dark. Use `text-ink`, `text-soft`, `bg-surface` and so on, never fixed colours, so dark mode keeps working.
-- Avoid gradients, pill badges, emoji icons, glass blur and big rounded cards.
+Full Pakistani truck art: sunburst sky, mountains, a dhaba with a chaiwala pouring chai, a painted truck, hanging chains, and yellow, pink, green, teal and blue with thick dark outlines. Fonts are Rozha One (headings), Hind (text), Kalam (post-its) and Noto Nastaliq Urdu. Text sits on calm cream or dark panels, so it stays easy to read.
+- Theme colours are CSS variables at the top of `<style>`, listed once for light and once for dark. Use `text-ink`, `text-soft`, `bg-surface` for anything with text. Painted pieces use fixed truck-art colours.
+- Illustrations are inline SVG in `ART`. `still` is drawn once as a picture (with the hand-drawn wobble) and `move` animates on top. Keep animations to transform and opacity, so phones stay smooth.
+- All motion must stop with Pause motion (`html.calm`) and with the device's reduced-motion setting.
+- No streaks, overdue labels or anything that shames.
 
 ## Features
 - **Applications:** one box takes a link, post text or both. Categories (stored values): Job, Internship, Startup, Hackathon, Game Jam, PhD, Masters (shown as Master's), Fellowship, Unsorted (shown as Not sure). Statuses: Draft (stored as `Saved`), Applied, Interview, Offer, Rejected, with chai subtitles. Menu and Tray views, exact original links (↗), CSV export. The Recipe Book drawer holds the full `description`, checklist, notes and reminder.
 - **Reading links:** a static page can't read most sites. Greenhouse, Lever, Ashby and SmartRecruiters links are read from their public job APIs. Other public links can go through Jina Reader, only after the person agrees. LinkedIn links need the text pasted, or the bookmark button.
 - **Import posts:** a `.json` file (an array, or `{"items": [...]}`), a CSV, or pasted posts split by `---`. Shows a preview, skips links already saved, never replaces. Extra fields such as `descriptionStatus`, `savedDate`, `source` and `flags` are kept. Backups use the same format.
-- **Skill Tapri:** self-paced tracks with small checkboxes, progress bars, a track builder and a 20-minute focus timer. Never mixed with hard deadlines.
-- **Calendar:** hard deadlines with an On calendar/Off switch (`calendarSync`). Off items are left out of `.ics` downloads and lose their reminder links. `.ics` files alert 2 days and 1 day before. Optional Google Calendar embed.
+- **Today's brew:** small steps turn the pot from milk to golden karak. It starts fresh each day. Bigger moments play a chai pour.
+- **Skill Tapri:** each self-paced track is a road trip from Karachi to Khunjerab, one stop per step. Steps can have their own `url`. A 20-minute focus timer brews a pot. Never mixed with hard deadlines.
+- **Calendar:** Week and Month boards show deadlines, copied Google dates and post-its. Post-its are dragged, or tapped then placed, and stay in the browser; each can be opened in Google Calendar to add it there. The Google view embeds the person's own calendar. Deadlines have an On calendar/Off switch (`calendarSync`) that controls the board and the `.ics` download, which alerts 2 days and 1 day before.
+- **Setup links:** `#setup=` carries `{events, tracks, email, retire}` as base64url JSON (`z.` prefix for deflate-raw). The app asks before adding. The same JSON works in Import. Never commit real ones.
 
 ## Before you finish
 Check that existing saved data still loads, both themes work, and links are unchanged. Tell me what to click to test it.

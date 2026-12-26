@@ -7,7 +7,7 @@
   <!-- Rozha One (signboard lettering), Hind (everything else), Noto Nastaliq Urdu -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Rozha+One&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Kalam:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400;600&family=Rozha+One&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     // Every colour is a CSS variable, so light and dark both come from the two lists in <style>.
@@ -37,57 +37,185 @@
     };
     // Set the theme before anything paints.
     if (localStorage.getItem('karakchai_theme') === 'dark') document.documentElement.classList.add('dark');
+    if (localStorage.getItem('karakchai_motion') === 'off') document.documentElement.classList.add('calm');
   </script>
   <style>
     :root {
       color-scheme: light;
-      --page: 239 227 205;      /* parchment */
-      --surface: 252 246 234;
-      --sunk: 245 235 216;
-      --line: 212 190 157;
-      --ink: 42 25 16;
-      --soft: 104 80 62;
-      --clay: 156 62 26;        /* terracotta, for text and rules */
-      --leaf: 47 92 70;         /* cardamom */
-      --brass: 184 131 53;
-      --sign: 24 62 51;         /* the painted board */
-      --btn: 163 66 28;
-      --tea: 176 98 46;
+      --page: 255 238 205;
+      --surface: 255 250 238;
+      --sunk: 255 240 209;
+      --line: 226 190 132;
+      --ink: 43 15 30;
+      --soft: 107 70 64;
+      --clay: 184 24 78;        /* rose pink, for links */
+      --leaf: 10 110 62;
+      --brass: 233 150 12;
+      --btn: 200 28 72;
+      --tea: 206 122 34;
+      --sky: #FFB52E; --ray: #FF9A1F; --far: #0A8F9C; --near: #0E8A4F; --road: #4A2A3A;
     }
     html.dark {
       color-scheme: dark;
-      --page: 24 17 13;
-      --surface: 36 26 20;
-      --sunk: 46 34 26;
-      --line: 80 61 46;
-      --ink: 245 232 211;
-      --soft: 197 174 147;
-      --clay: 236 146 98;
-      --leaf: 142 189 156;
-      --brass: 217 168 92;
-      --sign: 17 44 36;
-      --btn: 170 72 33;
-      --tea: 196 116 60;
+      --page: 30 13 34;
+      --surface: 46 22 48;
+      --sunk: 60 30 60;
+      --line: 104 60 96;
+      --ink: 255 240 214;
+      --soft: 224 190 186;
+      --clay: 255 142 176;
+      --leaf: 124 214 160;
+      --brass: 255 194 26;
+      --btn: 200 28 72;
+      --tea: 222 140 48;
+      --sky: #2A1A5E; --ray: #35217A; --far: #14506E; --near: #0C4A3C; --road: #1B0D20;
     }
 
     body { font-family: Hind, system-ui, sans-serif; background: rgb(var(--page)); color: rgb(var(--ink)); min-height: 100vh; }
     .hidden { display: none !important; }
     :focus-visible { outline: 3px solid rgb(var(--brass)); outline-offset: 2px; }
 
-    /* Truck-art trim: scallops, petals and diamonds */
-    .trim {
-      height: 26px;
-      background: #7E2A17 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='26'%3E%3Cg%3E%3Cpath d='M0 0h36a18 18 0 0 1-36 0z' fill='%23E3AC4E'/%3E%3Cpath d='M5 0h26a13 13 0 0 1-26 0z' fill='%231B6A5A'/%3E%3Cpath d='M18 1c4 3 4 7 0 10c-4-3-4-7 0-10z' fill='%23F7E9CC'/%3E%3Cpath d='M36 0h36a18 18 0 0 1-36 0z' fill='%23E3AC4E'/%3E%3Cpath d='M41 0h26a13 13 0 0 1-26 0z' fill='%23C9481F'/%3E%3Cpath d='M54 1c4 3 4 7 0 10c-4-3-4-7 0-10z' fill='%23F7E9CC'/%3E%3Cpath d='M36 12l4.5 5-4.5 5-4.5-5z' fill='%23F7E9CC'/%3E%3Cpath d='M0 12l4.500 5-4.500 5zM72 12l-4.500 5 4.500 5z' fill='%23F7E9CC'/%3E%3Ccircle cx='18' cy='21.500' r='1.700' fill='%23E3AC4E'/%3E%3Ccircle cx='54' cy='21.500' r='1.700' fill='%23E3AC4E'/%3E%3C/g%3E%3C/svg%3E") repeat-x 0 0;
-    }
-    .trim-thin { height: 5px; background: repeating-linear-gradient(90deg, #7E2A17 0 18px, #E3AC4E 18px 24px, #1B6A5A 24px 42px, #E3AC4E 42px 48px); }
+    /* ---------- The painted scene ---------- */
+    .scene { position: relative; overflow: hidden; background: repeating-conic-gradient(from 0deg at 50% 100%, var(--ray) 0 7.5deg, var(--sky) 7.5deg 15deg); color: #2B0F1E; }
+    .hills { position: absolute; left: 0; right: 0; bottom: 0; height: 42%; color: var(--far); }
+    .hills svg { width: 100%; height: 100%; display: block; }
+    .road { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: var(--road); border-top: 3px solid #2B0F1E; }
+    .road::after { content: ''; position: absolute; inset: 14px 0 auto; height: 4px; background: repeating-linear-gradient(90deg, #FFF3D6 0 34px, transparent 34px 64px); }
+    .stage { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px; max-width: 1240px; margin: 0 auto; padding: 14px 16px 12px; }
+    .stage-dhaba { width: 100%; max-width: 320px; justify-self: start; }
+    .stage-truck { width: 100%; max-width: 340px; justify-self: end; cursor: pointer; animation: driveIn 1.8s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+    .board { align-self: center; text-align: center; background: #1746A2; border: 4px solid #2B0F1E; outline: 7px solid #FFC21A; box-shadow: 0 0 0 11px #2B0F1E, 0 0 0 17px #E6246E, 0 0 0 20px #2B0F1E; border-radius: 26px 26px 10px 10px; padding: 14px 26px 12px; margin: 18px 22px 50px; position: relative; }
+    .board h1 { color: #FFD23F; text-shadow: 3px 3px 0 #C41C48, 5px 5px 0 #2B0F1E; }
+    .board .urdu-name { color: #FFF3D6; }
+    .board .art-rose { position: absolute; width: 78px; top: -30px; }
+    .art { position: relative; display: block; }
+    .art img, .art svg { display: block; width: 100%; height: auto; }
+    .art svg { position: absolute; inset: 0; height: 100%; overflow: visible; }
+    .couplet { background: #2B0F1E; color: #FFF3D6; min-height: 40px; }
+    @media (min-width: 861px) { .couplet { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); padding: 0 26px !important; min-width: 340px; border: 3px solid #2B0F1E; border-bottom: 0; border-radius: 10px 10px 0 0; } }
 
-    .signboard { background: rgb(var(--sign)); color: #F7E9CC; }
-    .signboard h1 { color: #F0BE62; text-shadow: 2px 2px 0 #7E2A17; }
-    .sign-btn { color: #F7E9CC; border: 1px solid rgba(247, 233, 204, 0.35); border-radius: 6px; padding: 7px 12px; font-size: 14px; font-weight: 500; }
-    .sign-btn:hover { background: rgba(247, 233, 204, 0.12); }
-    .page-tab { padding: 9px 16px 7px; font-size: 16px; font-weight: 600; color: #E9D9B8; border-radius: 8px 8px 0 0; }
-    .page-tab:hover { background: rgba(247, 233, 204, 0.1); }
-    .page-tab[aria-current="page"] { background: rgb(var(--page)); color: rgb(var(--ink)); }
+    @keyframes driveIn { from { transform: translateX(-110vw); } }
+    @keyframes hop { 0%, 100% { transform: none; } 25% { transform: translateY(-7px) rotate(-1deg); } 60% { transform: translateY(2px) rotate(0.6deg); } }
+    @keyframes sway { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+    @keyframes puff { 0% { opacity: 0; transform: translateY(12px); } 45% { opacity: 0.85; } 100% { opacity: 0; transform: translateY(-16px); } }
+    @keyframes flick { from { transform: scaleY(0.75); } to { transform: scaleY(1.2) skewX(4deg); } }
+    @keyframes pourDash { to { stroke-dashoffset: -52; } }
+    @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
+    @keyframes simmer { from { transform: translateY(1px); } to { transform: translateY(-3px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes snooze { 0% { opacity: 0; transform: translate(-6px, 8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translate(8px, -12px); } }
+    @keyframes wave { to { transform: translateX(-60px); } }
+    .hop { animation: hop 0.28s ease-in-out 4; }
+    .sway { animation: sway 1.7s ease-in-out infinite alternate; }
+    .puff { animation: puff 3.3s ease-out infinite; }
+    .flame { animation: flick 0.32s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    .stream2 { animation: pourDash 0.7s linear infinite; }
+    .blink { animation: blink 5s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .simmer { animation: simmer 0.5s ease-in-out infinite alternate; }
+    .wheel { transform-box: fill-box; transform-origin: center; }
+    .stage-truck .wheel { animation: spin 0.6s linear 3; }
+    .zzz { animation: snooze 3.4s ease-in-out infinite; }
+
+    /* Hanging chains under the header */
+    .chains { display: flex; justify-content: space-between; height: 46px; overflow: hidden; padding: 0 8px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' stroke='%232B0F1E' stroke-width='2'%3E%3Cpath d='M0 1h48a24 22 0 0 1-48 0z' fill='%23FFC21A'/%3E%3Cpath d='M8 1h32a16 15 0 0 1-32 0z' fill='%230E8A4F'/%3E%3Cpath d='M24 2c5 4 5 8 0 12c-5-4-5-8 0-12z' fill='%23FFF3D6' stroke='none'/%3E%3Cpath d='M48 1h48a24 22 0 0 1-48 0z' fill='%230A8F9C'/%3E%3Cpath d='M56 1h32a16 15 0 0 1-32 0z' fill='%23FFC21A'/%3E%3Cpath d='M72 2c5 4 5 8 0 12c-5-4-5-8 0-12z' fill='%23E6246E' stroke='none'/%3E%3C/svg%3E") repeat-x 50% 0; }
+    .chains svg { width: 26px; height: 46px; flex: none; overflow: visible; }
+    .trim-thin { height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='30' stroke='%232B0F1E' stroke-width='2'%3E%3Cpath d='M0 1h48a24 22 0 0 1-48 0z' fill='%23FFC21A'/%3E%3Cpath d='M8 1h32a16 15 0 0 1-32 0z' fill='%230E8A4F'/%3E%3Cpath d='M24 2c5 4 5 8 0 12c-5-4-5-8 0-12z' fill='%23FFF3D6' stroke='none'/%3E%3Cpath d='M48 1h48a24 22 0 0 1-48 0z' fill='%230A8F9C'/%3E%3Cpath d='M56 1h32a16 15 0 0 1-32 0z' fill='%23FFC21A'/%3E%3Cpath d='M72 2c5 4 5 8 0 12c-5-4-5-8 0-12z' fill='%23E6246E' stroke='none'/%3E%3C/svg%3E") repeat-x 0 0 / 48px 15px; }
+
+    .util { color: #FFF3D6; background: #2B0F1E; border-radius: 6px; padding: 6px 10px; font-size: 14px; font-weight: 600; }
+    .util:hover { background: #C41C48; }
+    .page-tab { flex: 1 1 0; padding: 11px 8px 8px; font-size: 18px; font-weight: 700; color: #FFF3D6; border: 3px solid #2B0F1E; border-radius: 12px 12px 0 0; border-bottom: 0; }
+    .page-tab[data-page="apps"] { background: #C41C48; }
+    .page-tab[data-page="skills"] { background: #0B7443; }
+    .page-tab[data-page="calendar"] { background: #1746A2; }
+    .page-tab:hover { filter: brightness(1.12); }
+    .page-tab[aria-current="page"] { background: #FFC21A; color: #2B0F1E; }
+
+    /* A painted truck panel around the things that matter most */
+    .frame { border: 14px solid #FFC21A; border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cpath d='M0 0h56v56H0z' fill='%23FFC21A'/%3E%3Cpath d='M14 0l7 12 7-12zM28 56l7-12 7 12zM56 14l-12 7 12 7zM0 28l12 7-12 7z' fill='%23E6246E'/%3E%3Cpath d='M28 0l7 12 7-12zM14 56l7-12 7 12zM56 28l-12 7 12 7zM0 14l12 7-12 7z' fill='%230E8A4F'/%3E%3Cpath d='M0 0h14v14H0zM42 0h14v14H42zM0 42h14v14H0zM42 42h14v14H42z' fill='%231746A2'/%3E%3Cg fill='%23FFF3D6'%3E%3Ccircle cx='7' cy='7' r='4'/%3E%3Ccircle cx='49' cy='7' r='4'/%3E%3Ccircle cx='7' cy='49' r='4'/%3E%3Ccircle cx='49' cy='49' r='4'/%3E%3C/g%3E%3Cpath d='M1 1h54v54H1zM13 13h30v30H13z' fill='none' stroke='%232B0F1E' stroke-width='2'/%3E%3C/svg%3E") 14 round; background: rgb(var(--surface)); }
+
+    /* The pot: --chai goes from milk to golden karak */
+    .pot { --chai: #FFF1D8; }
+    .pot .tea { fill: var(--chai); transition: fill 1.2s ease; }
+    .pot .wavy { animation: wave 2.6s linear infinite; }
+    .pot .bub { animation: puff 1.9s ease-in infinite; }
+    .pot.boiling .wavy { animation-duration: 0.7s; }
+    .pot.boiling .bub { animation-duration: 0.7s; }
+
+    /* The road trip */
+    .trip { position: relative; height: 122px; overflow: hidden; border: 3px solid #2B0F1E; border-radius: 6px; background: var(--sky); }
+    .trip .hills { height: 78%; bottom: 12px; }
+    .trip .road { height: 26px; }
+    .trip .road::after { top: 10px; height: 3px; }
+    .trip-truck { position: absolute; bottom: 9px; width: 88px; margin-left: -44px; transition: left 1.3s cubic-bezier(0.4, 0, 0.3, 1); }
+    .trip-truck.go { animation: hop 0.3s ease-in-out 4; }
+    .trip-truck.go .wheel { animation: spin 0.4s linear 4; }
+    .milestone { position: absolute; bottom: 24px; width: 14px; margin-left: -7px; height: 20px; border: 2px solid #2B0F1E; border-radius: 7px 7px 0 0; background: #FFF3D6; }
+    .milestone.passed { background: #FFC21A; }
+
+    /* Calendar board and post-its */
+    .board-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; background: #2B0F1E; border: 2px solid #2B0F1E; }
+    .dow { background: #1746A2; color: #FFF3D6; text-align: center; font-weight: 700; font-size: 14px; padding: 6px 0 3px; }
+    .day { background: rgb(var(--surface)); min-height: 112px; padding: 5px; min-width: 0; position: relative; }
+    .day.off { background: rgb(var(--sunk)); }
+    .day-num { font-weight: 700; font-size: 15px; min-width: 26px; height: 26px; padding: 2px 6px 0; display: inline-block; text-align: center; border-radius: 13px; }
+    .day.today .day-num { background: #C41C48; color: #FFF3D6; }
+    .day.over { background: #FFC21A; box-shadow: inset 0 0 0 4px #C41C48; }
+    .day.over .day-num { color: #2B0F1E; }
+    .week .day { min-height: 380px; }
+    .placing .day { cursor: copy; }
+    .placing .day:hover { background: #FFC21A; }
+    .ev { display: block; width: 100%; text-align: left; font-size: 13px; line-height: 1.25; font-weight: 600; border-radius: 4px; padding: 4px 6px 2px; margin-top: 4px; overflow-wrap: anywhere; color: #FFF3D6; background: #1746A2; }
+    .ev.due { background: #C41C48; }
+    .ev.learn { background: #0B7443; }
+    .ev:hover { filter: brightness(1.15); }
+    .postit { display: block; width: 100%; text-align: left; font-family: Kalam, cursive; font-weight: 700; font-size: 15px; line-height: 1.25; color: #2B0F1E; background: var(--note); padding: 13px 9px 9px; margin-top: 7px; position: relative; cursor: grab; transform: rotate(var(--tilt)); box-shadow: 2px 4px 5px rgb(43 15 30 / 0.35); clip-path: polygon(0 -20%, 120% -20%, 120% calc(100% - 13px), calc(100% - 13px) 100%, 0 100%); overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: transform 0.15s; }
+    .postit::before { content: ''; position: absolute; top: -4px; left: 50%; width: 40px; height: 11px; margin-left: -20px; background: rgb(255 255 255 / 0.6); border: 1px solid rgb(43 15 30 / 0.2); }
+    .postit:hover { transform: rotate(0) scale(1.04); }
+    .postit.done { opacity: 0.65; text-decoration: line-through; }
+    .postit.picked { outline: 3px solid #C41C48; animation: wiggle 0.35s ease-in-out infinite alternate; }
+    .postit.landed { animation: land 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
+    .postit.leaving { opacity: 0.3; }
+    .tray .postit { touch-action: none; }
+    .ghost { position: fixed; z-index: 80; pointer-events: none; margin: 0; left: 0; top: 0; transition: none; cursor: grabbing; box-shadow: 8px 16px 14px rgb(43 15 30 / 0.35); }
+    .swatch { flex: none; width: 26px; height: 26px; border: 3px solid #2B0F1E; border-radius: 50%; background: var(--note); }
+    .swatch[aria-pressed="true"] { box-shadow: 0 0 0 3px rgb(var(--surface)), 0 0 0 6px #C41C48; }
+    @keyframes wiggle { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+    @keyframes land { from { transform: scale(1.5) rotate(9deg); } }
+    @media (max-width: 639px) {
+      .board-grid.week { grid-template-columns: 1fr; }
+      .week .dow { display: none; }
+      .week .day { min-height: 76px; }
+      .month .day { min-height: 66px; padding: 2px; }
+      .month .day-num { font-size: 13px; padding: 3px 4px 0; }
+      .month .ev { height: 9px; padding: 0; font-size: 0; margin-top: 3px; }
+      .month .day .postit { height: 16px; padding: 0; font-size: 0; margin-top: 4px; clip-path: none; }
+      .month .day .postit::before { width: 14px; height: 5px; margin-left: -7px; }
+    }
+
+    /* The pour */
+    .pour { position: fixed; inset: 0; z-index: 65; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
+    .pour-card { position: relative; width: min(86vw, 380px); aspect-ratio: 1; animation: pourCard 3.1s ease both; }
+    .pour-disc { position: absolute; inset: 0; border-radius: 50%; border: 6px solid #2B0F1E; background: repeating-conic-gradient(#FFC21A 0 10deg, #F47B20 10deg 20deg); }
+    .pour-kettle { position: absolute; width: 54%; right: -2%; top: 5%; transform-origin: 60% 60%; animation: tilt 3.1s ease both; }
+    .pour svg.pour-glass { position: absolute; inset: 0; width: 100%; }
+    .pour-stream { transform-origin: 0 146px; animation: streamDown 3.1s linear both; }
+    .pour-fill { transform-box: fill-box; transform-origin: 50% 100%; animation: fillUp 3.1s ease both; }
+    .pour-word { position: absolute; left: 50%; bottom: -8%; transform: translateX(-50%) rotate(-3deg); white-space: nowrap; background: #C41C48; color: #FFF3D6; border: 4px solid #2B0F1E; outline: 4px solid #FFC21A; padding: 4px 22px 6px; }
+    .petal { position: absolute; left: 50%; top: 50%; width: 16px; height: 20px; border-radius: 80% 0 80% 0; border: 2px solid #2B0F1E; animation: petal 2.4s 0.7s cubic-bezier(0.1, 0.7, 0.4, 1) both; }
+    @keyframes pourCard { 0% { transform: scale(0.3) rotate(-12deg); opacity: 0; } 9% { transform: scale(1.06); opacity: 1; } 13%, 88% { transform: none; opacity: 1; } 100% { transform: scale(0.8); opacity: 0; } }
+    @keyframes tilt { 0%, 12% { transform: none; } 26%, 66% { transform: rotate(-32deg); } 80%, 100% { transform: none; } }
+    @keyframes streamDown { 0%, 24% { transform: scaleY(0); opacity: 1; } 30%, 64% { transform: scaleY(1); opacity: 1; } 68%, 100% { transform: scaleY(1); opacity: 0; } }
+    @keyframes fillUp { 0%, 28% { transform: scaleY(0.04); } 66%, 100% { transform: scaleY(1); } }
+    @keyframes petal { from { transform: translate(-50%, -50%) scale(0.2); opacity: 0; } 15% { opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+    /* Motion stops when the device asks for less of it, or with the Pause motion button */
+    html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+
+    @media (max-width: 860px) {
+      .stage { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px 12px; }
+      .board { grid-column: 1 / -1; order: -1; justify-self: center; margin: 28px 22px 26px; }
+      .hills { height: 34%; }
+    }
 
     .panel { background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); border-radius: 8px; }
     .field { width: 100%; background: rgb(var(--surface)); color: rgb(var(--ink)); border: 1px solid rgb(var(--line)); border-radius: 6px; padding: 9px 12px; font-size: 16px; }
@@ -98,9 +226,9 @@
     .btn, .btn-main, .btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 6px; padding: 8px 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
     .btn { border: 1px solid rgb(var(--line)); background: rgb(var(--surface)); color: rgb(var(--ink)); }
     .btn:hover { background: rgb(var(--sunk)); }
-    .btn-main { background: rgb(var(--btn)); color: #FFF6E6; box-shadow: 0 3px 0 #5F2410; }
+    .btn-main { background: rgb(var(--btn)); color: #FFF6E6; border: 2px solid #2B0F1E; box-shadow: inset 0 0 0 2px #FFC21A, 0 4px 0 #2B0F1E; padding: 9px 17px; font-weight: 700; }
     .btn-main:hover { filter: brightness(1.08); }
-    .btn-main:active { transform: translateY(2px); box-shadow: 0 1px 0 #5F2410; }
+    .btn-main:active { transform: translateY(2px); box-shadow: inset 0 0 0 2px #FFC21A, 0 2px 0 #2B0F1E; }
     .btn-main:disabled, .btn:disabled { opacity: 0.55; cursor: default; }
     .btn-quiet { color: rgb(var(--clay)); padding: 8px 6px; text-decoration: underline; text-underline-offset: 3px; }
     .icon-btn { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; height: 36px; border-radius: 6px; color: rgb(var(--soft)); cursor: pointer; }
@@ -108,14 +236,17 @@
 
     /* The menu: dish on the left, dotted leader, date where the price would be */
     .leader { flex: 1 1 24px; min-width: 16px; border-bottom: 2px dotted rgb(var(--line)); transform: translateY(-5px); }
-    .cat::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 7px; transform: rotate(45deg); background: var(--cat, #A3421C); }
+    .cat { display: inline-flex; align-items: center; gap: 6px; }
+    .cat::before { content: ''; flex: none; width: 9px; height: 9px; transform: rotate(45deg); background: var(--cat, #C41C48); outline: 1.5px solid #2B0F1E; }
+    .badge { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #2B0F1E; box-shadow: inset 0 0 0 3px #FFC21A; background: var(--cat); display: grid; place-items: center; }
+    .badge svg { width: 26px; height: 26px; }
     .status-pick { background: transparent; color: rgb(var(--ink)); border: 1px solid rgb(var(--line)); border-radius: 6px; padding: 5px 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
     .status-pick option { background: rgb(var(--surface)); color: rgb(var(--ink)); }
 
     /* The tray: torn order slips */
-    .slip-wrap { filter: drop-shadow(0 1px 1px rgb(42 25 16 / 0.28)); }
+    .slip-wrap { filter: drop-shadow(0 2px 1px rgb(43 15 30 / 0.4)); }
     .slip {
-      height: 100%; padding: 18px 18px 26px; background: rgb(var(--surface));
+      height: 100%; padding: 16px 18px 26px; background: rgb(var(--surface)); border-top: 9px solid var(--cat);
       -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
       mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
     }
@@ -135,37 +266,50 @@
     .drawer-enter { animation: drawerIn 0.2s ease-out; }
     @keyframes steam { 0% { opacity: 0; transform: translateY(2px); } 50% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-4px); } }
     .steam { animation: steam 3s ease-in-out infinite; }
-    @media (prefers-reduced-motion: reduce) { .steam, .drawer-enter { animation: none; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body class="antialiased">
-  <header class="signboard">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5">
-      <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <div class="flex items-center gap-4 sm:gap-6">
-          <h1 class="font-display text-4xl sm:text-5xl leading-none">KarakChai</h1>
-          <span class="font-urdu text-2xl sm:text-3xl leading-[2]" dir="rtl" lang="ur">کڑک چائے</span>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="openClipperBtn" type="button" class="sign-btn">Import posts</button>
-          <button id="exportCsvBtn" type="button" class="sign-btn">Export CSV</button>
-          <button id="themeToggleBtn" type="button" class="sign-btn"><span id="themeLabel">Dark</span></button>
-        </div>
+  <header>
+    <div class="scene">
+      <div class="hills" aria-hidden="true"><svg viewBox="0 0 1400 200" preserveAspectRatio="none"><path d="M0 200V120L130 40l90 60L360 10l130 100 110-60 120 70L860 20l140 100 110-70 130 60 160-80v170z" style="fill:var(--far)" stroke="#2B0F1E" stroke-width="3"/><path d="M360 10l-46 32 26 2 18 14 20-12 30 8zM860 20l-44 34 28-2 18 14 20-14 26 4zM130 40l-34 22 24 0 14 10 26-10z" fill="#FFF3D6"/><path d="M0 200v-50q180-60 350-10t360 0 350 6 340-20v74z" style="fill:var(--near)" stroke="#2B0F1E" stroke-width="3"/></svg></div>
+      <div class="road" aria-hidden="true"></div>
+      <div class="relative max-w-[1240px] mx-auto px-4 pt-3 flex flex-wrap justify-center sm:justify-end gap-1.5 z-10">
+        <button id="openClipperBtn" type="button" class="util">Import</button>
+        <button id="exportCsvBtn" type="button" class="util">Export CSV</button>
+        <button id="motionBtn" type="button" class="util">Pause motion</button>
+        <button id="themeToggleBtn" type="button" class="util"><span id="themeLabel">Night</span></button>
       </div>
-      <nav class="flex flex-wrap gap-1 mt-4" aria-label="Pages">
-        <button type="button" data-page="apps" aria-current="page" class="page-tab">Applications</button>
-        <button type="button" data-page="skills" class="page-tab">Skill Tapri</button>
-        <button type="button" data-page="calendar" class="page-tab">Calendar</button>
-      </nav>
+      <div class="stage">
+        <div class="stage-dhaba" data-art="dhaba"></div>
+        <div class="board">
+          <span class="art-rose" style="left:-34px" data-art="rose"></span>
+          <span class="art-rose" style="right:-34px" data-art="rose"></span>
+          <h1 class="font-display text-5xl lg:text-6xl leading-none">KarakChai</h1>
+          <p class="urdu-name font-urdu text-2xl lg:text-3xl leading-[2.1]" dir="rtl" lang="ur">کڑک چائے</p>
+        </div>
+        <button id="honkBtn" type="button" class="stage-truck" aria-label="Honk the truck horn"><span class="block" data-art="truck"></span></button>
+      </div>
+    <div class="couplet px-4 py-1.5 text-center flex flex-wrap items-center justify-center gap-x-4" aria-live="polite">
+      <span id="coupletUrdu" class="font-urdu text-lg leading-[2.1] text-[#FFC21A]" dir="rtl" lang="ur"></span>
+      <span id="coupletEnglish" class="text-[15px]"></span>
     </div>
+    </div>
+    <div class="chains" id="chains" aria-hidden="true"></div>
+    <nav class="max-w-5xl mx-auto px-4 sm:px-6 flex gap-1.5 mt-1" aria-label="Pages">
+      <button type="button" data-page="apps" aria-current="page" class="page-tab">Applications</button>
+      <button type="button" data-page="skills" class="page-tab">Skill Tapri</button>
+      <button type="button" data-page="calendar" class="page-tab">Calendar</button>
+    </nav>
+    <div class="h-[3px] bg-[#2B0F1E]"></div>
   </header>
-  <div class="trim" aria-hidden="true"></div>
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7">
 
     <!-- Page 1: Applications -->
     <main id="pageApps" class="space-y-7">
-      <section>
+      <section class="frame p-4 sm:p-6 grid sm:grid-cols-[1fr,190px] gap-5 items-center">
+        <div>
         <form id="autoFetchForm">
           <label for="urlInput" class="font-display text-2xl block mb-2">What did you find?</label>
           <textarea id="urlInput" rows="2" class="field resize-y" placeholder="Paste a link, the whole post, or both"></textarea>
@@ -184,6 +328,11 @@
             <button id="linkOnlyBtn" type="button" class="btn-quiet">Save just the link</button>
           </div>
           <p id="readerNote" class="text-sm text-soft">Jina Reader is an outside service. It gets the link, not your notes or your list. After the first time, KarakChai uses it for other public links too. <button id="readerOffBtn" type="button" class="hidden underline">Stop using it</button></p>
+        </div>
+        </div>
+        <div class="flex sm:block items-center gap-4 sm:text-center">
+          <div id="brewPot" class="pot w-28 sm:w-full shrink-0"></div>
+          <p id="brewText" class="text-[15px] leading-snug sm:mt-1"></p>
         </div>
       </section>
 
@@ -207,19 +356,20 @@
 
     <!-- Page 2: Skill Tapri -->
     <section id="pageSkills" class="hidden space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-5">
+      <div class="frame p-4 sm:p-6 grid sm:grid-cols-[1fr,210px] gap-5 items-center">
         <div>
-          <h2 class="font-display text-3xl">Skill Tapri</h2>
-          <p id="upskillEncouragement" class="text-soft mt-1"></p>
-        </div>
-        <div class="panel px-4 py-3 flex items-center gap-3">
-          <div>
-            <div class="text-sm text-soft">20-minute focus</div>
-            <div id="focusTimerDisplay" class="font-display text-3xl leading-none tabular-nums" role="timer">20:00</div>
+          <h2 class="font-display text-4xl">Skill Tapri</h2>
+          <p id="upskillEncouragement" class="text-[17px] text-soft mt-1"></p>
+          <div class="mt-5">
+            <p id="focusStage" class="font-semibold"></p>
+            <div id="focusTimerDisplay" class="font-display text-6xl leading-none tabular-nums mt-1" role="timer">20:00</div>
+            <div class="flex items-center gap-3 mt-4">
+              <button id="focusTimerToggleBtn" type="button" class="btn-main">Start</button>
+              <button id="focusTimerResetBtn" type="button" class="btn-quiet">Reset</button>
+            </div>
           </div>
-          <button id="focusTimerToggleBtn" type="button" class="btn-main">Start</button>
-          <button id="focusTimerResetBtn" type="button" class="btn-quiet">Reset</button>
         </div>
+        <div id="focusPot" class="pot w-44 sm:w-full mx-auto"></div>
       </div>
       <form id="addTrackUrlForm" class="flex flex-col sm:flex-row gap-3">
         <input id="trackUrlInput" type="url" required aria-label="Course link" placeholder="Paste a course or program link" class="field" />
@@ -231,12 +381,54 @@
 
     <!-- Page 3: Calendar -->
     <section id="pageCalendar" class="hidden space-y-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 class="font-display text-3xl">Calendar</h2>
-          <p class="text-soft mt-1">Only items marked On calendar go into the download.</p>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-display text-4xl">Calendar</h2>
+        <div class="flex gap-1" role="group" aria-label="Calendar view">
+          <button type="button" data-cal-view="week" class="cat-tab">Week</button>
+          <button type="button" data-cal-view="month" class="cat-tab">Month</button>
+          <button type="button" data-cal-view="google" class="cat-tab">Google</button>
         </div>
-        <button id="downloadAllIcsBtn" type="button" class="btn-main">Download all dates (.ics)</button>
+      </div>
+
+      <div id="boardWrap" class="grid lg:grid-cols-[190px,1fr] gap-5 items-start">
+        <div id="noteTray" class="tray">
+          <form id="noteForm">
+            <label for="noteText" class="font-display text-xl block mb-1">Post-its</label>
+            <input id="noteText" class="field" maxlength="80" placeholder="Write your own" />
+            <div class="flex items-center gap-[6px] mt-2.5" id="noteColors" role="group" aria-label="Colour"></div>
+            <button type="submit" class="btn-main w-full mt-3">Make a post-it</button>
+          </form>
+          <p id="noteHint" class="text-sm text-soft mt-4 mb-1" aria-live="polite"></p>
+          <div id="notePads" class="grid grid-cols-3 lg:grid-cols-2 gap-x-3 gap-y-1"></div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 mb-3">
+            <button id="calPrev" type="button" class="btn" aria-label="Earlier">‹</button>
+            <button id="calNext" type="button" class="btn" aria-label="Later">›</button>
+            <button id="calToday" type="button" class="btn">Today</button>
+            <h3 id="calTitle" class="font-display text-2xl ml-1" aria-live="polite"></h3>
+          </div>
+          <div class="frame"><div id="calBoard"></div></div>
+          <p id="boardNote" class="text-sm text-soft mt-2"></p>
+        </div>
+      </div>
+
+      <div id="googleWrap" class="hidden">
+      <div id="gcalSetup" class="frame p-5 sm:p-7 grid sm:grid-cols-[1fr,200px] gap-5 items-center">
+        <form id="gcalForm">
+          <label for="gcalEmbedInput" class="font-display text-2xl block">See your whole Google Calendar here</label>
+          <p class="text-soft mt-1 mb-3">Type the Gmail address you use for it. That's the only step, and it stays in this browser.</p>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input id="gcalEmbedInput" type="text" inputmode="email" autocomplete="email" class="field" placeholder="you@gmail.com" />
+            <button id="saveGcalEmbedBtn" type="submit" class="btn-main shrink-0">Show my calendar</button>
+          </div>
+        </form>
+        <div data-art="peacock" class="hidden-phone"></div>
+      </div>
+      <div id="gcalEmbedWrap" class="hidden">
+        <div class="frame"><iframe id="gcalIframe" title="Your Google Calendar" class="block w-full h-[560px] sm:h-[680px] bg-white"></iframe></div>
+        <p class="text-sm text-soft mt-2">Only you can see your events. If it looks empty, sign in to Google in this browser and reload, or <a href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener noreferrer" class="underline">open it in Google ↗</a>. <button id="gcalChangeBtn" type="button" class="underline">Use a different calendar</button></p>
+      </div>
       </div>
       <div class="grid lg:grid-cols-2 gap-5 items-start">
         <div class="panel p-5">
@@ -248,18 +440,14 @@
           <div id="calCourseList" class="divide-y divide-line"></div>
         </div>
       </div>
-      <details class="panel p-5">
-        <summary class="font-semibold cursor-pointer">Show my Google Calendar here</summary>
-        <div class="flex flex-col sm:flex-row gap-3 mt-3">
-          <input id="gcalEmbedInput" type="text" aria-label="Google Calendar embed link" placeholder="Paste the embed link or code from Google Calendar settings" class="field" />
-          <button id="saveGcalEmbedBtn" type="button" class="btn shrink-0">Show it</button>
-        </div>
-      </details>
-      <div id="gcalEmbedWrap" class="hidden panel overflow-hidden bg-white"><iframe id="gcalIframe" title="Google Calendar" class="w-full h-96"></iframe></div>
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button id="downloadAllIcsBtn" type="button" class="btn">Download these dates (.ics)</button>
+        <p class="text-sm text-soft">Only items marked On calendar are included.</p>
+      </div>
     </section>
 
     <footer class="pt-10 pb-6 text-center">
-      <p class="font-urdu text-lg leading-[2.2] text-clay" dir="rtl" lang="ur">محنت کر حسد نہ کر — کامیابی کی چائے تیار ہے</p>
+      <div class="w-40 mx-auto mb-2" data-art="peacock"></div>
       <p class="text-sm text-soft">Everything you save stays in this browser.</p>
     </footer>
   </div>
@@ -296,7 +484,7 @@
   <!-- The Recipe Book -->
   <div id="recipeDrawer" class="layer fixed inset-0 z-40 hidden justify-end" role="dialog" aria-modal="true" aria-labelledby="drawerRole">
     <div class="w-full max-w-xl h-full bg-surface flex flex-col drawer-enter">
-      <div class="trim shrink-0" aria-hidden="true"></div>
+      <div class="trim-thin shrink-0" aria-hidden="true"></div>
       <div class="flex-1 overflow-y-auto p-5 sm:p-7 space-y-7">
         <div>
           <div class="flex items-start justify-between gap-3">
@@ -396,6 +584,31 @@
     </div>
   </div>
 
+  <!-- One post-it -->
+  <div id="noteModal" class="layer fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Post-it">
+    <div class="panel w-full max-w-sm p-5">
+      <label class="label" for="noteEdit">Post-it</label>
+      <textarea id="noteEdit" rows="2" maxlength="80" class="field"></textarea>
+      <p id="noteDay" class="text-soft mt-2"></p>
+      <div class="grid gap-2 mt-3">
+        <button id="noteDone" type="button" class="btn-main"></button>
+        <a id="noteGoogle" target="_blank" rel="noopener noreferrer" class="btn">Add to Google Calendar ↗</a>
+        <button id="noteMove" type="button" class="btn">Move to another day</button>
+      </div>
+      <div class="flex justify-between mt-3"><button id="noteBin" type="button" class="btn-quiet">Throw away</button><button id="noteClose" type="button" class="btn">Close</button></div>
+    </div>
+  </div>
+
+  <!-- Dates and tracks arriving from a link -->
+  <div id="setupModal" class="layer fixed inset-0 z-50 hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="frame w-full max-w-md p-5 text-center">
+      <div class="w-40 mx-auto" data-art="peacock"></div>
+      <h2 id="setupTitle" class="font-display text-2xl mt-2">A delivery for you</h2>
+      <p id="setupText" class="mt-2"></p>
+      <div class="flex justify-center gap-3 mt-5"><button id="setupNo" type="button" class="btn">Not now</button><button id="setupYes" type="button" class="btn-main">Put it on my calendar</button></div>
+    </div>
+  </div>
+
   <!-- Remove -->
   <div id="deleteModal" class="layer fixed inset-0 z-[60] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="deleteTitle">
     <div class="panel w-full max-w-sm p-6">
@@ -429,18 +642,32 @@
         Rejected: { label: 'Rejected', subtitle: 'cold cup', fill: 0.08 }
       };
       const CATEGORY_META = {
-        Job: { label: 'Job', color: '#B8481F' },
-        Internship: { label: 'Internship', color: '#D9822B' },
-        Startup: { label: 'Startup', color: '#C99A2E' },
-        Hackathon: { label: 'Hackathon', color: '#2C8576' },
-        'Game Jam': { label: 'Game Jam', color: '#8A4F7D' },
-        PhD: { label: 'PhD', color: '#4F7F5B' },
-        Masters: { label: "Master's", color: '#7D9A4C' },
-        Fellowship: { label: 'Fellowship', color: '#3F6E9A' },
+        Job: { label: 'Job', color: '#E6246E' },
+        Internship: { label: 'Internship', color: '#3FA34D' },
+        Startup: { label: 'Startup', color: '#F47B20' },
+        Hackathon: { label: 'Hackathon', color: '#1BA3B0' },
+        'Game Jam': { label: 'Game Jam', color: '#9B4FC4' },
+        PhD: { label: 'PhD', color: '#3E74D6' },
+        Masters: { label: "Master's", color: '#D7432E' },
+        Fellowship: { label: 'Fellowship', color: '#E0A100' },
         Unsorted: { label: 'Not sure', color: '#8C7A69' }
       };
       const CATEGORY_LIST = Object.keys(CATEGORY_META);
       const STATUS_LIST = Object.keys(STATUS_META);
+
+      // Little signs for each kind of order
+      const ICONS = {
+        Job: '<path d="M4 9h18v11H4z" fill="#FFF3D6"/><path d="M9 9V5h8v4M4 14h18M13 12v4"/>',
+        Internship: '<path d="M13 22v-9" /><path d="M13 14Q4 14 4 5q9 0 9 9zM13 12q0-8 9-8q0 8-9 8z" fill="#FFF3D6"/>',
+        Startup: '<path d="M13 3q7 5 5 15H8Q6 8 13 3z" fill="#FFF3D6"/><circle cx="13" cy="10" r="2.200"/><path d="M8 14l-4 5 5-1M18 14l4 5-5-1M11 21l2 3 2-3"/>',
+        Hackathon: '<path d="M5 5h16v12H5z" fill="#FFF3D6"/><path d="M2 21h22M11 8l-3 3 3 3M15 8l3 3-3 3"/>',
+        'Game Jam': '<path d="M7 8h12q5 0 5 9q-1 5-6 0H8q-5 5-6 0q0-9 5-9z" fill="#FFF3D6"/><path d="M8 10v5M5.500 12.500h5M17 11v.1M19.500 14v.1"/>',
+        PhD: '<path d="M3 6q6-2 10 1q4-3 10-1v14q-6-2-10 1q-4-3-10-1z" fill="#FFF3D6"/><path d="M13 7v14"/>',
+        Masters: '<path d="M13 5l11 5-11 5L2 10z" fill="#FFF3D6"/><path d="M7 13v6q6 4 12 0v-6M23 11v7"/>',
+        Fellowship: '<path d="M13 3l3 7 7 .5-5.500 4.500 2 7-6.500-4-6.500 4 2-7L3 10.500 10 10z" fill="#FFF3D6"/>',
+        Unsorted: '<path d="M8 9q0-6 5-6t5 5q0 3-3 4.500q-2 1-2 4M13 21v.2" stroke="#FFF3D6" stroke-width="3.500"/>'
+      };
+      const badge = (item) => `<span class="badge" style="--cat:${catOf(item).color}" aria-hidden="true"><svg viewBox="0 0 26 26" fill="none" stroke="#2B0F1E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[item.category] || ICONS.Unsorted}</svg></span>`;
 
       const DEFAULT_UPSKILL_TRACKS = [
         {
@@ -978,9 +1205,10 @@
       const hideReadHelp = () => $('readHelp').classList.add('hidden');
       async function withBusy(btn, label, work) {
         const was = btn.textContent;
+        $('brewPot').classList.add('boiling');
         btn.disabled = true;
         btn.textContent = label;
-        try { return await work(); } finally { btn.disabled = false; btn.textContent = was; }
+        try { return await work(); } finally { $('brewPot').classList.remove('boiling'); btn.disabled = false; btn.textContent = was; }
       }
 
       $('autoFetchForm').addEventListener('submit', (e) => {
@@ -1067,6 +1295,7 @@
         closeLayer($('editModal'));
         if (!old) { $('urlInput').value = ''; hideReadHelp(); }
         renderAll();
+        if (!old) addWin();
         showToast(old ? 'Changes saved' : 'On the menu. Nice find.');
       });
 
@@ -1109,7 +1338,7 @@
         $('drawerDocsProgress').textContent = `${docs.filter((d) => d.done).length} of ${docs.length} ready`;
         $('drawerDocsList').innerHTML = docs.map((doc, i) => `
           <label class="flex items-center gap-3 py-1.5 cursor-pointer">
-            <input type="checkbox" data-doc-idx="${i}" ${doc.done ? 'checked' : ''} class="w-5 h-5 accent-[#2F6F5E]" />
+            <input type="checkbox" data-doc-idx="${i}" ${doc.done ? 'checked' : ''} class="w-5 h-5 accent-[#C41C48]" />
             <span class="${doc.done ? 'line-through text-soft' : ''}">${esc(doc.text)}</span>
           </label>`).join('');
         $('drawerDocsList').onchange = (e) => {
@@ -1117,6 +1346,7 @@
           docs[i].done = e.target.checked;
           item.docs = docs;
           saveApps();
+          if (docs[i].done) addWin();
           renderDashboard();
           $('drawerDocsProgress').textContent = `${docs.filter((d) => d.done).length} of ${docs.length} ready`;
           e.target.nextElementSibling.className = docs[i].done ? 'line-through text-soft' : '';
@@ -1289,6 +1519,10 @@
       }
       function startImport(raw) {
         let list;
+        try {
+          const d = JSON.parse(raw);
+          if (Array.isArray(d.events) || (Array.isArray(d.tracks) && !d.items)) { closeLayer($('clipperModal')); return offerSetup(d); }
+        } catch {}
         try { list = readBatch(raw); } catch { return showToast('That file isn\'t in a format I can read. Try a .json or .csv file.'); }
         const items = list.map(cleanImported).filter((i) => i.url || i.role || i.description);
         const seenUrls = new Set(apps.map((a) => a.url).filter(Boolean));
@@ -1308,7 +1542,7 @@
           : `All ${skipped} are already on your list.`;
         $('importList').innerHTML = fresh.map((i, n) => `
           <li><label class="flex items-start gap-3 py-2.5 cursor-pointer">
-            <input type="checkbox" checked data-n="${n}" class="w-5 h-5 mt-0.5 shrink-0 accent-[#2F6F5E]" />
+            <input type="checkbox" checked data-n="${n}" class="w-5 h-5 mt-0.5 shrink-0 accent-[#C41C48]" />
             <span class="min-w-0">
               <span class="block font-semibold break-words">${esc(i.role || i.organization || i.description.slice(0, 70) || i.url)}</span>
               <span class="cat block text-sm text-soft" style="--cat:${catOf(i).color}">${esc([catOf(i).label, i.role ? i.organization : '', i.location, i.deadline ? shortDate(i.deadline) : '', ...(i.flags || [])].filter(Boolean).join(', '))}</span>
@@ -1365,7 +1599,7 @@
       $('openClipperBtn').addEventListener('click', () => { resetImport(); openLayer($('clipperModal'), $('closeClipperBtn')); });
       $('closeClipperBtn').addEventListener('click', () => closeLayer($('clipperModal')));
       $('backupBtn').addEventListener('click', () => {
-        download(`karakchai-backup-${ymd(new Date())}.json`, 'application/json', JSON.stringify({ app: 'KarakChai', savedOn: ymd(new Date()), items: apps, tracks: upskillTracks }, null, 2));
+        download(`karakchai-backup-${ymd(new Date())}.json`, 'application/json', JSON.stringify({ app: 'KarakChai', savedOn: ymd(new Date()), items: apps, savedTracks: upskillTracks, board }, null, 2));
         showToast('Backup downloaded');
       });
 
@@ -1381,7 +1615,18 @@
       function checkIncoming() {
         const params = new URLSearchParams(location.search);
         const clean = () => history.replaceState(null, '', location.pathname);
-        if (location.hash.startsWith('#clip=')) {
+        if (location.hash.startsWith('#calendar=')) { // a one-tap link that sets up the calendar
+          const email = decodeURIComponent2(location.hash.slice(10));
+          if (isEmail(email)) localStorage.setItem(EMBED_KEY, toEmbedUrl(email));
+          clean();
+          calView = 'google';
+          renderBoard();
+          openPage('calendar');
+        } else if (location.hash.startsWith('#setup=')) { // dates and tracks prepared elsewhere
+          const raw = location.hash.slice(7);
+          clean();
+          readSetup(raw).then(offerSetup).catch(() => showToast('That link got cut off. Try opening it again.'));
+        } else if (location.hash.startsWith('#clip=')) {
           try {
             const d = JSON.parse(decodeURIComponent(location.hash.slice(6)));
             openEditModal(null, parseDetails(isWebLink(d.url) ? d.url : '', String(d.text || ''), String(d.title || '')));
@@ -1394,6 +1639,147 @@
         }
       }
       window.addEventListener('hashchange', checkIncoming);
+
+      // ---------- Paintings ----------
+      // `still` is drawn once as a picture, so the hand-drawn wobble costs nothing while `move` animates on top.
+      const ART = {
+        truck: { box: '0 0 540 380', still: `<path d="M30 292h470v18H30z" fill="#5B2A1A"/><path d="M24 96h316v196H24z" fill="#D7261E"/><path d="M16 78h330v22H16z" fill="#FFC21A"/><path d="M18.0 98l10.2 -18l10.2 18z" fill="#0E8A4F"/><path d="M38.4 98l10.2 -18l10.2 18z" fill="#E6246E"/><path d="M58.8 98l10.2 -18l10.2 18z" fill="#1746A2"/><path d="M79.1 98l10.2 -18l10.2 18z" fill="#F47B20"/><path d="M99.5 98l10.2 -18l10.2 18z" fill="#0E8A4F"/><path d="M119.9 98l10.2 -18l10.2 18z" fill="#E6246E"/><path d="M140.2 98l10.2 -18l10.2 18z" fill="#1746A2"/><path d="M160.6 98l10.2 -18l10.2 18z" fill="#F47B20"/><path d="M181.0 98l10.2 -18l10.2 18z" fill="#0E8A4F"/><path d="M201.4 98l10.2 -18l10.2 18z" fill="#E6246E"/><path d="M221.8 98l10.2 -18l10.2 18z" fill="#1746A2"/><path d="M242.1 98l10.2 -18l10.2 18z" fill="#F47B20"/><path d="M262.5 98l10.2 -18l10.2 18z" fill="#0E8A4F"/><path d="M282.9 98l10.2 -18l10.2 18z" fill="#E6246E"/><path d="M303.2 98l10.2 -18l10.2 18z" fill="#1746A2"/><path d="M323.6 98l10.2 -18l10.2 18z" fill="#F47B20"/><path d="M36 112h92v116h-92z" fill="#FFF3D6"/><path d="M44 220v-62q0-38 38-38t38 38v62z" fill="#1746A2"/><path d="M138 112h92v116h-92z" fill="#FFF3D6"/><path d="M146 220v-62q0-38 38-38t38 38v62z" fill="#FFC21A"/><path d="M240 112h92v116h-92z" fill="#FFF3D6"/><path d="M248 220v-62q0-38 38-38t38 38v62z" fill="#0E8A4F"/><g transform="translate(82 200) scale(1.0 1.0)"><g transform="rotate(-80)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(-60)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(-40)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(-20)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(0)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(20)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(40)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(60)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(80)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><path d="M-9 14q-10-18 2-32q-6-14 5-19q12 0 9 13q12 22-1 38z" fill="#1746A2"/><circle cx="2" cy="-29" r="1.8" fill="#fff" stroke="none"/><path d="M8-29l9 3-8 3z" fill="#FFC21A"/><path d="M-1-38l-3-8M2-38l1-9M5-37l5-7" fill="none"/><path d="M-5-8q6 4 11 0M-6 0q7 5 13 0" fill="none" stroke="#FFD75E" stroke-width="2"/></g><g transform="translate(184 176)"><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#D7261E" transform="rotate(0)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#E6246E" transform="rotate(30)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#0A8F9C" transform="rotate(60)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#D7261E" transform="rotate(90)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#E6246E" transform="rotate(120)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#0A8F9C" transform="rotate(150)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#D7261E" transform="rotate(180)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#E6246E" transform="rotate(210)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#0A8F9C" transform="rotate(240)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#D7261E" transform="rotate(270)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#E6246E" transform="rotate(300)"/><path d="M0 0L-8.8 -27.9Q0 -40.1 8.8 -27.9z" fill="#0A8F9C" transform="rotate(330)"/><circle r="14.3" fill="#FFF3D6"/><circle r="7.5" fill="#D7261E"/></g><g transform="translate(286 160) scale(0.9)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><g transform="translate(270 200) scale(0.6)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle cx="6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle r="12" fill="#FFC21A"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><g transform="translate(303 200) scale(0.6)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#F47B20"/><circle cx="6.0" cy="10.4" r="11" fill="#F47B20"/><circle cx="-6.0" cy="10.4" r="11" fill="#F47B20"/><circle cx="-12.0" cy="0.0" r="11" fill="#F47B20"/><circle cx="-6.0" cy="-10.4" r="11" fill="#F47B20"/><circle cx="6.0" cy="-10.4" r="11" fill="#F47B20"/><circle r="12" fill="#F47B20"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><path d="M24.0 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#E6246E"/><path d="M50.3 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#FFC21A"/><path d="M76.7 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#0A8F9C"/><path d="M103.0 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#F47B20"/><path d="M129.3 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#E6246E"/><path d="M155.7 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#FFC21A"/><path d="M182.0 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#0A8F9C"/><path d="M208.3 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#F47B20"/><path d="M234.7 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#E6246E"/><path d="M261.0 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#FFC21A"/><path d="M287.3 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#0A8F9C"/><path d="M313.7 238h26.3v10.4q-13.2 28.6 -26.3 0z" fill="#F47B20"/><circle cx="40" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="66" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="92" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="118" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="144" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="170" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="196" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="222" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="248" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="274" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="300" cy="281" r="4.5" fill="#FFF3D6"/><circle cx="326" cy="281" r="4.5" fill="#FFF3D6"/><path d="M346 150h124q14 0 18 16l14 60v66H346z" fill="#F47B20"/><path d="M362 176h50v48h-50z" fill="#BFE9F2"/><path d="M424 176h42q8 0 10 8l10 40h-62z" fill="#BFE9F2"/><path d="M370 184l14 30M432 184l12 30" fill="none" stroke="#fff" stroke-width="4"/><path d="M346 236h156v14H346z" fill="#FFC21A"/><path d="M346.0 250l7.8 -14l7.8 14z" fill="#E6246E"/><path d="M361.6 250l7.8 -14l7.8 14z" fill="#1746A2"/><path d="M377.2 250l7.8 -14l7.8 14z" fill="#E6246E"/><path d="M392.8 250l7.8 -14l7.8 14z" fill="#1746A2"/><path d="M408.4 250l7.8 -14l7.8 14z" fill="#E6246E"/><path d="M424.0 250l7.8 -14l7.8 14z" fill="#1746A2"/><path d="M439.6 250l7.8 -14l7.8 14z" fill="#E6246E"/><path d="M455.2 250l7.8 -14l7.8 14z" fill="#1746A2"/><path d="M470.8 250l7.8 -14l7.8 14z" fill="#E6246E"/><path d="M486.4 250l7.8 -14l7.8 14z" fill="#1746A2"/><g transform="translate(384 270) scale(0.6)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><circle cx="492" cy="262" r="11" fill="#FFF6B8"/><path d="M420 236v54" fill="none"/><path d="M404 262h10" fill="none"/><path d="M334 150q-14-58 6-96q40-10 78-44q42 32 92 42q18 40-6 98z" fill="#E6246E"/><path d="M350 138q-8-42 6-72q36-10 62-34q30 24 74 34q10 34-6 72z" fill="#0A8F9C"/><g transform="translate(420 96)"><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#D7261E" transform="rotate(30)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFF3D6" transform="rotate(60)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFC21A" transform="rotate(90)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#D7261E" transform="rotate(120)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFF3D6" transform="rotate(150)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFC21A" transform="rotate(180)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#D7261E" transform="rotate(210)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFF3D6" transform="rotate(240)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#D7261E" transform="rotate(300)"/><path d="M0 0L-7.8 -24.6Q0 -35.4 7.8 -24.6z" fill="#FFF3D6" transform="rotate(330)"/><circle r="12.6" fill="#FFF3D6"/><circle r="6.6" fill="#D7261E"/></g><ellipse cx="376" cy="100" rx="14" ry="9" fill="#fff" transform="rotate(-12 376 100)"/><circle cx="378" cy="100" r="5.5" fill="#2B0F1E"/><ellipse cx="466" cy="100" rx="14" ry="9" fill="#fff" transform="rotate(12 466 100)"/><circle cx="465" cy="100" r="5.5" fill="#2B0F1E"/><path d="M360 86q14-10 30-2M450 84q16-8 30 2" fill="none"/><path d="M330.0 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#FFC21A"/><path d="M349.8 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#0E8A4F"/><path d="M369.6 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#D7261E"/><path d="M389.3 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#FFC21A"/><path d="M409.1 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#0E8A4F"/><path d="M428.9 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#D7261E"/><path d="M448.7 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#FFC21A"/><path d="M468.4 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#0E8A4F"/><path d="M488.2 146h19.8v8.0q-9.9 22.0 -19.8 0z" fill="#D7261E"/><circle cx="338" cy="54" r="7" fill="#FFC21A"/><circle cx="378" cy="34" r="7" fill="#0E8A4F"/><circle cx="418" cy="10" r="7" fill="#D7261E"/><circle cx="462" cy="34" r="7" fill="#0E8A4F"/><circle cx="508" cy="52" r="7" fill="#FFC21A"/><path d="M480 292h36v20h-36z" fill="#FFC21A"/>`, move: `<g transform="translate(36 310)"><g class="sway" style="animation-delay:-0s"><path d="M0 0v12" fill="none"/><path d="M0 30q-12-10-7-16q4-4 7 1q3-5 7-1q5 6-7 16z" fill="#D7261E"/></g></g><g transform="translate(65 310)"><g class="sway" style="animation-delay:-0.2s"><path d="M0 0v12" fill="none"/><path d="M0 30q-12-10-7-16q4-4 7 1q3-5 7-1q5 6-7 16z" fill="#0E8A4F"/></g></g><g transform="translate(152 310)"><g class="sway" style="animation-delay:-0.9s"><path d="M0 0v12" fill="none"/><path d="M0 30q-12-10-7-16q4-4 7 1q3-5 7-1q5 6-7 16z" fill="#1746A2"/></g></g><g transform="translate(181 310)"><g class="sway" style="animation-delay:-1.1s"><path d="M0 0v12" fill="none"/><path d="M0 30q-12-10-7-16q4-4 7 1q3-5 7-1q5 6-7 16z" fill="#D7261E"/></g></g><g transform="translate(297 310)"><g class="sway" style="animation-delay:-2.1s"><path d="M0 0v12" fill="none"/><path d="M0 30q-12-10-7-16q4-4 7 1q3-5 7-1q5 6-7 16z" fill="#1746A2"/></g></g><g transform="translate(326 310)"><g class="sway" style="animation-delay:-2.3s"><path d="M0 0v12" fill="none"/><path d="M0 30q-12-10-7-16q4-4 7 1q3-5 7-1q5 6-7 16z" fill="#D7261E"/></g></g><g transform="translate(346 312)"><g class="sway" style="animation-delay:-0s"><path d="M0 0v10" fill="none"/><path d="M0 26q-11-9-6-15q3-3 6 1q3-4 6-1q5 6-6 15z" fill="#E6246E"/></g></g><g transform="translate(466 312)"><g class="sway" style="animation-delay:-0.3s"><path d="M0 0v10" fill="none"/><path d="M0 26q-11-9-6-15q3-3 6 1q3-4 6-1q5 6-6 15z" fill="#FFC21A"/></g></g><g transform="translate(486 312)"><g class="sway" style="animation-delay:-0.6s"><path d="M0 0v10" fill="none"/><path d="M0 26q-11-9-6-15q3-3 6 1q3-4 6-1q5 6-6 15z" fill="#0E8A4F"/></g></g><g transform="translate(508 312)"><g class="sway" style="animation-delay:-0.9s"><path d="M0 0v10" fill="none"/><path d="M0 26q-11-9-6-15q3-3 6 1q3-4 6-1q5 6-6 15z" fill="#D7261E"/></g></g><g transform="translate(114 316)"><circle r="32" fill="#33202A"/><g class="wheel"><circle r="20" fill="#FFC21A"/><path d="M0 0L-5 -18H5z" fill="#D7261E" transform="rotate(0)"/><path d="M0 0L-5 -18H5z" fill="#0E8A4F" transform="rotate(60)"/><path d="M0 0L-5 -18H5z" fill="#1746A2" transform="rotate(120)"/><path d="M0 0L-5 -18H5z" fill="#D7261E" transform="rotate(180)"/><path d="M0 0L-5 -18H5z" fill="#0E8A4F" transform="rotate(240)"/><path d="M0 0L-5 -18H5z" fill="#1746A2" transform="rotate(300)"/><circle r="6" fill="#FFF3D6"/></g></g><g transform="translate(240 316)"><circle r="32" fill="#33202A"/><g class="wheel"><circle r="20" fill="#FFC21A"/><path d="M0 0L-5 -18H5z" fill="#D7261E" transform="rotate(0)"/><path d="M0 0L-5 -18H5z" fill="#0E8A4F" transform="rotate(60)"/><path d="M0 0L-5 -18H5z" fill="#1746A2" transform="rotate(120)"/><path d="M0 0L-5 -18H5z" fill="#D7261E" transform="rotate(180)"/><path d="M0 0L-5 -18H5z" fill="#0E8A4F" transform="rotate(240)"/><path d="M0 0L-5 -18H5z" fill="#1746A2" transform="rotate(300)"/><circle r="6" fill="#FFF3D6"/></g></g><g transform="translate(416 316)"><circle r="32" fill="#33202A"/><g class="wheel"><circle r="20" fill="#FFC21A"/><path d="M0 0L-5 -18H5z" fill="#D7261E" transform="rotate(0)"/><path d="M0 0L-5 -18H5z" fill="#0E8A4F" transform="rotate(60)"/><path d="M0 0L-5 -18H5z" fill="#1746A2" transform="rotate(120)"/><path d="M0 0L-5 -18H5z" fill="#D7261E" transform="rotate(180)"/><path d="M0 0L-5 -18H5z" fill="#0E8A4F" transform="rotate(240)"/><path d="M0 0L-5 -18H5z" fill="#1746A2" transform="rotate(300)"/><circle r="6" fill="#FFF3D6"/></g></g>` },
+        dhaba: { box: '0 0 480 380', still: `<path d="M40 120h380v200H40z" fill="#0A6F79"/><path d="M60 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M104 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M148 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M192 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M236 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M280 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M324 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M368 124v90" fill="none" stroke="#0D5963" stroke-width="2"/><path d="M60 168h118v8H60z" fill="#B4562A"/><path d="M70 142h18v26h-18z" fill="#D7261E"/><path d="M73 142v-7h12v7" fill="none"/><path d="M74 154h10" fill="none" stroke="#fff" stroke-width="3"/><path d="M94 142h18v26h-18z" fill="#FFC21A"/><path d="M97 142v-7h12v7" fill="none"/><path d="M98 154h10" fill="none" stroke="#fff" stroke-width="3"/><path d="M118 142h18v26h-18z" fill="#0E8A4F"/><path d="M121 142v-7h12v7" fill="none"/><path d="M122 154h10" fill="none" stroke="#fff" stroke-width="3"/><path d="M142 142h18v26h-18z" fill="#E6246E"/><path d="M145 142v-7h12v7" fill="none"/><path d="M146 154h10" fill="none" stroke="#fff" stroke-width="3"/><path d="M60.0 62L90.0 62L56.7 114q-18.3 26 -36.7 0z" fill="#D7261E"/><path d="M90.0 62L120.0 62L93.3 114q-18.3 26 -36.7 0z" fill="#FFF3D6"/><path d="M120.0 62L150.0 62L130.0 114q-18.3 26 -36.7 0z" fill="#0E8A4F"/><path d="M150.0 62L180.0 62L166.7 114q-18.3 26 -36.7 0z" fill="#FFF3D6"/><path d="M180.0 62L210.0 62L203.3 114q-18.3 26 -36.7 0z" fill="#D7261E"/><path d="M210.0 62L240.0 62L240.0 114q-18.3 26 -36.7 0z" fill="#FFF3D6"/><path d="M240.0 62L270.0 62L276.7 114q-18.3 26 -36.7 0z" fill="#0E8A4F"/><path d="M270.0 62L300.0 62L313.3 114q-18.3 26 -36.7 0z" fill="#FFF3D6"/><path d="M300.0 62L330.0 62L350.0 114q-18.3 26 -36.7 0z" fill="#D7261E"/><path d="M330.0 62L360.0 62L386.7 114q-18.3 26 -36.7 0z" fill="#FFF3D6"/><path d="M360.0 62L390.0 62L423.3 114q-18.3 26 -36.7 0z" fill="#0E8A4F"/><path d="M390.0 62L420.0 62L460.0 114q-18.3 26 -36.7 0z" fill="#FFF3D6"/><path d="M112 8h256q10 0 10 10v38q0 10-10 10H112q-10 0-10-10V18q0-10 10-10z" fill="#FFC21A"/><path d="M112 16h256v42H112z" fill="#1746A2"/><g transform="translate(124 38) scale(0.6)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><g transform="translate(356 38) scale(0.6)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><path d="M34 112h12v228h-12z" fill="#F47B20"/><path d="M34 130l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 156l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 182l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 208l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 234l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 260l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 286l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M34 312l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 112h12v228h-12z" fill="#F47B20"/><path d="M418 130l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 156l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 182l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 208l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 234l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 260l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 286l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M418 312l12 10" fill="none" stroke="#FFF3D6" stroke-width="4"/><path d="M196 322q-8-96 22-112q26-12 54 0q32 14 24 112z" fill="#FFF3D6"/><path d="M214 214q-8 40-6 106h20q-6-60 0-112zM274 214q8 40 6 106h-20q6-60 0-112z" fill="#D7261E"/><path d="M246 212v40" fill="none"/><circle cx="246" cy="224" r="2" fill="#2B0F1E"/><circle cx="246" cy="238" r="2" fill="#2B0F1E"/><path d="M234 190h24v20q-12 10-24 0z" fill="#A9643A"/><ellipse cx="246" cy="170" rx="29" ry="32" fill="#C07B4B"/><ellipse cx="217" cy="172" rx="5" ry="8" fill="#C07B4B"/><ellipse cx="275" cy="172" rx="5" ry="8" fill="#C07B4B"/><path d="M217 156q0-34 29-34t29 34q-29-10-58 0z" fill="#0E8A4F"/><path d="M218.0 153l4.0 -11l4.0 11z" fill="#FFC21A"/><path d="M226.0 153l4.0 -11l4.0 11z" fill="#E6246E"/><path d="M234.0 153l4.0 -11l4.0 11z" fill="#FFC21A"/><path d="M242.0 153l4.0 -11l4.0 11z" fill="#E6246E"/><path d="M250.0 153l4.0 -11l4.0 11z" fill="#FFC21A"/><path d="M258.0 153l4.0 -11l4.0 11z" fill="#E6246E"/><path d="M266.0 153l4.0 -11l4.0 11z" fill="#FFC21A"/><path d="M246 180q-8-7-17-1q-8 5-13-2q3 14 16 13q9 0 14-6q5 6 14 6q13 1 16-13q-5 7-13 2q-9-6-17 1z" fill="#2B0F1E"/><path d="M238 194q8 6 16 0" fill="none"/><path d="M246 166q5 8-1 10" fill="none" stroke-width="2.5"/><path d="M228 157q6-5 12-1M252 156q6-4 12 1" fill="none"/><path d="M206 216q-30 26-66 12q-34-16-40-82l17-3q8 44 32 58q22 6 52-14z" fill="#FFF3D6"/><ellipse cx="108" cy="138" rx="10" ry="11" fill="#C07B4B"/><path d="M284 222q18 26-2 42q-26 16-74 12v-15q40 0 54-9q8-6 2-18z" fill="#FFF3D6"/><ellipse cx="204" cy="268" rx="10" ry="9" fill="#C07B4B"/><path d="M112 132l24-4" fill="none" stroke-width="7"/><path d="M132 122q4 30 28 28t28-32z" fill="#C9CED6"/><path d="M130 122l60-4" fill="none" stroke="#8C4A1C" stroke-width="5"/><path d="M176 252h26l-4 38h-18z" fill="#F3FBFF"/><path d="M178.5 270h21l-2 19h-17z" fill="#C8691D"/><path d="M24 300h432v18H24z" fill="#FFC21A"/><path d="M34 318h412v52H34z" fill="#E6246E"/><g transform="translate(76 344)"><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(45)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(90)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(135)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(180)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(225)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(315)"/><circle r="8.4" fill="#FFF3D6"/><circle r="4.4" fill="#D7261E"/></g><g transform="translate(158 344)"><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(45)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(90)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(135)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(180)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(225)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(315)"/><circle r="8.4" fill="#FFF3D6"/><circle r="4.4" fill="#D7261E"/></g><g transform="translate(240 344)"><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(45)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(90)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(135)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(180)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(225)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(315)"/><circle r="8.4" fill="#FFF3D6"/><circle r="4.4" fill="#D7261E"/></g><g transform="translate(322 344)"><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(45)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(90)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(135)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(180)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(225)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(315)"/><circle r="8.4" fill="#FFF3D6"/><circle r="4.4" fill="#D7261E"/></g><g transform="translate(404 344)"><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(45)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(90)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(135)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(180)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFF3D6" transform="rotate(225)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-5.2 -16.4Q0 -23.6 5.2 -16.4z" fill="#0A8F9C" transform="rotate(315)"/><circle r="8.4" fill="#FFF3D6"/><circle r="4.4" fill="#D7261E"/></g><g transform="translate(117 346) scale(0.4)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle cx="6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle r="12" fill="#FFC21A"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><g transform="translate(199 346) scale(0.4)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle cx="6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle r="12" fill="#FFC21A"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><g transform="translate(281 346) scale(0.4)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle cx="6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle r="12" fill="#FFC21A"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><g transform="translate(363 346) scale(0.4)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="10.4" r="11" fill="#FFC21A"/><circle cx="-12.0" cy="0.0" r="11" fill="#FFC21A"/><circle cx="-6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle cx="6.0" cy="-10.4" r="11" fill="#FFC21A"/><circle r="12" fill="#FFC21A"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><path d="M322 286h92v14h-92z" fill="#4A2A22"/><path d="M314 236h108l-8 48q-2 8-12 8h-68q-10 0-12-8z" fill="#D8DCE3"/><path d="M308 230h120v10H308z" fill="#B9BFC9"/><path d="M322 252q4 24 10 30" fill="none" stroke="#fff" stroke-width="5"/><path d="M308 240q-14 0-14 12M428 240q14 0 14 12" fill="none"/><path d="M64 276h16l-3 24h-10z" fill="#F3FBFF"/><path d="M65.5 284h13l-2 15h-9z" fill="#C8691D"/><path d="M88 276h16l-3 24h-10z" fill="#F3FBFF"/><path d="M89.5 284h13l-2 15h-9z" fill="#C8691D"/><path d="M112 276h16l-3 24h-10z" fill="#F3FBFF"/><path d="M113.5 284h13l-2 15h-9z" fill="#C8691D"/><path d="M240 276h16l-3 24h-10z" fill="#F3FBFF"/><path d="M241.5 284h13l-2 15h-9z" fill="#C8691D"/><path d="M264 276h16l-3 24h-10z" fill="#F3FBFF"/><path d="M265.5 284h13l-2 15h-9z" fill="#C8691D"/>`, move: `<text x="240" y="47" text-anchor="middle" font-family="Noto Nastaliq Urdu" font-size="21" fill="#FFF3D6" stroke="none">کڑک چائے ڈھابہ</text><g transform="translate(196 126)"><g class="sway" style="animation-delay:-0.0s"><path d="M0 0v14" fill="none"/><circle cy="22" r="8" class="bulb" fill="#FFE27A"/></g></g><g transform="translate(300 126)"><g class="sway" style="animation-delay:-0.4s"><path d="M0 0v14" fill="none"/><circle cy="22" r="8" class="bulb" fill="#FFE27A"/></g></g><g transform="translate(392 126)"><g class="sway" style="animation-delay:-0.8s"><path d="M0 0v14" fill="none"/><circle cy="22" r="8" class="bulb" fill="#FFE27A"/></g></g><g class="blink"><circle cx="235" cy="165" r="3.2" fill="#2B0F1E"/><circle cx="257" cy="165" r="3.2" fill="#2B0F1E"/></g><path class="stream" d="M187 120Q193 140 190 268" fill="none" stroke="#D98324" stroke-width="7"/><path class="stream2" d="M187 120Q193 140 190 268" fill="none" stroke="#FFD27A" stroke-width="3" stroke-dasharray="10 16"/><path class="puff" style="animation-delay:-0.0s" d="M344 218q-12-14 0-28t0-28" fill="none" stroke="#FFF3D6" stroke-width="6"/><path class="puff" style="animation-delay:-1.1s" d="M366 218q-12-14 0-28t0-28" fill="none" stroke="#FFF3D6" stroke-width="6"/><path class="puff" style="animation-delay:-2.2s" d="M388 218q-12-14 0-28t0-28" fill="none" stroke="#FFF3D6" stroke-width="6"/><ellipse cx="368" cy="231" rx="54" ry="7" fill="#C8691D"/><g class="simmer"><circle cx="346" cy="230" r="5" fill="#F2A848"/><circle cx="372" cy="228" r="7" fill="#F2A848"/><circle cx="394" cy="231" r="4" fill="#F2A848"/></g><path class="flame" style="animation-delay:-0s" d="M330 300q-8-9 0-17q1 5 5 6q0-7 4-10q8 11 1 21z" fill="#F47B20" stroke-width="2"/><path class="flame" style="animation-delay:-0.2s" d="M349 300q-8-9 0-17q1 5 5 6q0-7 4-10q8 11 1 21z" fill="#FFC21A" stroke-width="2"/><path class="flame" style="animation-delay:-0.3s" d="M368 300q-8-9 0-17q1 5 5 6q0-7 4-10q8 11 1 21z" fill="#D7261E" stroke-width="2"/><path class="flame" style="animation-delay:-0.5s" d="M387 300q-8-9 0-17q1 5 5 6q0-7 4-10q8 11 1 21z" fill="#FFC21A" stroke-width="2"/>` },
+        cat: { box: '0 0 300 160', still: `<path d="M20 96h260v14H20z" fill="#B4562A"/><path d="M28 96V70M272 96V70M34 110v44M266 110v44" fill="none" stroke-width="10" stroke="#5B2A1A"/><path d="M30 98l10 10M40 98l-10 10" fill="none" stroke="#FFC21A" stroke-width="3"/><path d="M50 98l10 10M60 98l-10 10" fill="none" stroke="#E6246E" stroke-width="3"/><path d="M70 98l10 10M80 98l-10 10" fill="none" stroke="#0E8A4F" stroke-width="3"/><path d="M90 98l10 10M100 98l-10 10" fill="none" stroke="#FFC21A" stroke-width="3"/><path d="M110 98l10 10M120 98l-10 10" fill="none" stroke="#E6246E" stroke-width="3"/><path d="M130 98l10 10M140 98l-10 10" fill="none" stroke="#0E8A4F" stroke-width="3"/><path d="M150 98l10 10M160 98l-10 10" fill="none" stroke="#FFC21A" stroke-width="3"/><path d="M170 98l10 10M180 98l-10 10" fill="none" stroke="#E6246E" stroke-width="3"/><path d="M190 98l10 10M200 98l-10 10" fill="none" stroke="#0E8A4F" stroke-width="3"/><path d="M210 98l10 10M220 98l-10 10" fill="none" stroke="#FFC21A" stroke-width="3"/><path d="M230 98l10 10M240 98l-10 10" fill="none" stroke="#E6246E" stroke-width="3"/><path d="M250 98l10 10M260 98l-10 10" fill="none" stroke="#0E8A4F" stroke-width="3"/><path d="M196 96q-4-26 28-28q36 0 36 28z" fill="#E6246E"/><circle cx="212" cy="84" r="3.5" fill="#FFC21A" stroke="none"/><circle cx="228" cy="76" r="3.5" fill="#FFC21A" stroke="none"/><circle cx="244" cy="84" r="3.5" fill="#FFC21A" stroke="none"/><circle cx="228" cy="90" r="3.5" fill="#FFC21A" stroke="none"/><path d="M96 96q-8-44 48-46q58 0 60 34q0 12-12 12z" fill="#F47B20"/><path d="M120 54l6 14M140 50l4 16M160 52l2 14" fill="none" stroke="#B8480F" stroke-width="5"/><path d="M164 92q-4-26 14-32l4-12 10 9h12l11-9 3 13q14 8 10 24q-6 12-32 12q-26 0-32-5z" fill="#F47B20"/><path d="M182 76q5 5 10 0M204 76q5 5 10 0M196 83l3 3 3-3M176 84l-14-2M176 88l-13 3M220 84l14-2M220 88l13 3" fill="none" stroke-width="2.2"/><path d="M98 94q-26 4-24-16q2-12 12-8" fill="none" stroke-width="13"/><path d="M98 94q-26 4-24-16q2-12 12-8" fill="none" stroke="#F47B20" stroke-width="7.5"/>`, move: `<g class="zzz" fill="currentColor" stroke="none" font-family="Rozha One" font-size="22"><text x="226" y="52">z</text><text x="242" y="36" font-size="28">z</text></g>` },
+        rose: { box: '-46 -28 92 60', still: `<g transform="translate(0 0) scale(1)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g>`, move: `` },
+        peacock: { box: '-66 -66 132 86', still: `<g transform="translate(0 0) scale(1 1)"><g transform="rotate(-80)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(-60)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(-40)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(-20)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(0)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(20)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(40)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(60)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0A8F9C"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><g transform="rotate(80)"><ellipse cx="0" cy="-38" rx="9" ry="20" fill="#0E8A4F"/><circle cy="-46" r="5.5" fill="#FFC21A"/><circle cy="-46" r="2.5" fill="#1746A2" stroke="none"/></g><path d="M-9 14q-10-18 2-32q-6-14 5-19q12 0 9 13q12 22-1 38z" fill="#1746A2"/><circle cx="2" cy="-29" r="1.8" fill="#fff" stroke="none"/><path d="M8-29l9 3-8 3z" fill="#FFC21A"/><path d="M-1-38l-3-8M2-38l1-9M5-37l5-7" fill="none"/><path d="M-5-8q6 4 11 0M-6 0q7 5 13 0" fill="none" stroke="#FFD75E" stroke-width="2"/></g>`, move: `` },
+        kettle: { box: '-6 -12 190 166', still: `<path d="M58 74q-34-8-46-40l-10 2 2-12 22-2q8 28 40 28z" fill="#0A8F9C"/><path d="M56 60q-8 74 14 88h84q22-14 14-88z" fill="#0A8F9C"/><path d="M60 60q52-34 104 0z" fill="#FFC21A"/><circle cx="112" cy="36" r="8" fill="#D7261E"/><path d="M66 58q-2-62 46-62t46 62" fill="none" stroke-width="11"/><path d="M66 58q-2-62 46-62t46 62" fill="none" stroke="#F47B20" stroke-width="5"/><g transform="translate(112 104) scale(1.1)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><path d="M66.0 146l5.8 -12l5.8 12z" fill="#FFC21A"/><path d="M77.5 146l5.8 -12l5.8 12z" fill="#E6246E"/><path d="M89.0 146l5.8 -12l5.8 12z" fill="#FFC21A"/><path d="M100.5 146l5.8 -12l5.8 12z" fill="#E6246E"/><path d="M112.0 146l5.8 -12l5.8 12z" fill="#FFC21A"/><path d="M123.5 146l5.8 -12l5.8 12z" fill="#E6246E"/><path d="M135.0 146l5.8 -12l5.8 12z" fill="#FFC21A"/><path d="M146.5 146l5.8 -12l5.8 12z" fill="#E6246E"/>`, move: `` },
+      };
+      const MINI_TRUCK = `<svg viewBox="0 -2 118 82" class="mini-truck" aria-hidden="true" stroke="#2B0F1E" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="M6 22h70v42H6z" fill="#D7261E"/><path d="M4 16h74v8H4z" fill="#FFC21A"/><path d="M12 30h26v26H12z" fill="#1746A2"/><path d="M44 30h26v26H44z" fill="#0E8A4F"/><g transform="translate(25 43)"><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#E6246E" transform="rotate(45)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#FFC21A" transform="rotate(90)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#E6246E" transform="rotate(135)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#FFC21A" transform="rotate(180)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#E6246E" transform="rotate(225)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-2.6 -8.2Q0 -11.8 2.6 -8.2z" fill="#E6246E" transform="rotate(315)"/><circle r="4.2" fill="#FFF3D6"/><circle r="2.2" fill="#D7261E"/></g><g transform="translate(57 43) scale(0.4)"><path d="M-20 8q-16 2-22 16q16 2 24-8zM20 8q16 2 22 16q-16 2-24-8z" fill="#0E8A4F"/><circle cx="12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-6.0" cy="10.4" r="11" fill="#E6246E"/><circle cx="-12.0" cy="0.0" r="11" fill="#E6246E"/><circle cx="-6.0" cy="-10.4" r="11" fill="#E6246E"/><circle cx="6.0" cy="-10.4" r="11" fill="#E6246E"/><circle r="12" fill="#E6246E"/><path d="M-7 1a7 7 0 1 1 7 7M-2 1a3 3 0 1 1 3 3" fill="none"/><path d="M-19-7q3-9 11-11M9-18q8 2 10 9" fill="none" stroke="#FFD5E4" stroke-width="2.5"/></g><path d="M78 34h24q5 0 6 5l4 13v12H78z" fill="#F47B20"/><path d="M84 40h12v12H84zM100 40h5l3 12h-8z" fill="#BFE9F2"/><path d="M75 35q-3-16 2-26q12-2 18-8q8 7 17 8q3 14-2 26z" fill="#E6246E"/><g transform="translate(94 20)"><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFC21A" transform="rotate(0)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFF3D6" transform="rotate(45)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFC21A" transform="rotate(90)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFF3D6" transform="rotate(135)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFC21A" transform="rotate(180)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFF3D6" transform="rotate(225)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFC21A" transform="rotate(270)"/><path d="M0 0L-2.3 -7.4Q0 -10.6 2.3 -7.4z" fill="#FFF3D6" transform="rotate(315)"/><circle r="3.8" fill="#FFF3D6"/><circle r="2.0" fill="#D7261E"/></g><g transform="translate(24 67)"><circle r="10" fill="#33202A"/><g class="wheel"><circle r="5.5" fill="#FFC21A"/><path d="M-5 0H5M0-5V5" stroke-width="1.5"/></g></g><g transform="translate(56 67)"><circle r="10" fill="#33202A"/><g class="wheel"><circle r="5.5" fill="#FFC21A"/><path d="M-5 0H5M0-5V5" stroke-width="1.5"/></g></g><g transform="translate(94 67)"><circle r="10" fill="#33202A"/><g class="wheel"><circle r="5.5" fill="#FFC21A"/><path d="M-5 0H5M0-5V5" stroke-width="1.5"/></g></g></svg>`;
+      const INK = 'stroke="#2B0F1E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"';
+      const WOBBLE = '<filter id="h" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence baseFrequency=".018" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>';
+      function artHtml(name) {
+        const { box, still, move } = ART[name];
+        const [, , w, h] = box.split(' ');
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" width="${w * 2}" height="${h * 2}" ${INK}>${WOBBLE}<g filter="url(#h)">${still}</g></svg>`;
+        return `<span class="art" aria-hidden="true"><img alt="" width="${w}" height="${h}" src="data:image/svg+xml,${encodeURIComponent(svg)}">${move ? `<svg viewBox="${box}" ${INK}>${move}</svg>` : ''}</span>`;
+      }
+      const HILLS = `<div class="hills" aria-hidden="true"><svg viewBox="0 0 1400 200" preserveAspectRatio="none"><path d="M0 200V120L130 40l90 60L360 10l130 100 110-60 120 70L860 20l140 100 110-70 130 60 160-80v170z" style="fill:var(--far)" stroke="#2B0F1E" stroke-width="3"/><path d="M360 10l-46 32 26 2 18 14 20-12 30 8zM860 20l-44 34 28-2 18 14 20-14 26 4zM130 40l-34 22 24 0 14 10 26-10z" fill="#FFF3D6"/><path d="M0 200v-50q180-60 350-10t360 0 350 6 340-20v74z" style="fill:var(--near)" stroke="#2B0F1E" stroke-width="3"/></svg></div>`;
+      document.querySelectorAll('[data-art]').forEach((el) => { el.innerHTML = artHtml(el.dataset.art); });
+      $('chains').innerHTML = Array.from({ length: innerWidth < 700 ? 11 : 27 }, (_, i) => {
+        const c = ['#E6246E', '#FFC21A', '#0E8A4F', '#F47B20', '#0A8F9C'][i % 5];
+        return `<svg viewBox="0 0 26 46" ${INK} stroke-width="2"><g class="sway" style="transform-origin:13px 0;animation-delay:-${(i * 0.37).toFixed(2)}s"><path d="M13 0v20" stroke-dasharray="1 4" stroke-width="3"/>${i % 2 ? `<path d="M13 42q-13-10-8-18q5-4 8 1q3-5 8-1q5 8-8 18z" fill="${c}"/>` : `<path d="M13 20l8 9-8 14-8-14z" fill="${c}"/><circle cx="13" cy="29" r="2.500" fill="#FFF3D6" stroke="none"/>`}</g></svg>`;
+      }).join('');
+
+      const COUPLETS = [
+        ['محنت کر حسد نہ کر', 'Work hard, don\'t envy.'],
+        ['دیکھ مگر پیار سے', 'Look, but with love.'],
+        ['پپو یار تنگ نہ کر', 'Pappu, my friend, stop bothering me.'],
+        ['ہارن دو، راستہ لو', 'Honk, and the road is yours.'],
+        ['چائے پیو، مست جیو', 'Drink chai, live happy.']
+      ];
+      let coupletAt = new Date().getDate() % COUPLETS.length;
+      function showCouplet(n) {
+        coupletAt = n % COUPLETS.length;
+        [$('coupletUrdu').textContent, $('coupletEnglish').textContent] = COUPLETS[coupletAt];
+      }
+      let audio;
+      function horn() {
+        try {
+          audio ||= new (window.AudioContext || window.webkitAudioContext)();
+          const now = audio.currentTime;
+          [[523, 0, 0.13], [659, 0.15, 0.13], [784, 0.3, 0.13], [659, 0.45, 0.13], [784, 0.6, 0.4]].forEach(([hz, at, len]) => {
+            [1, 1.26].forEach((ratio) => {
+              const o = audio.createOscillator(), g = audio.createGain();
+              o.type = 'square';
+              o.frequency.value = hz * ratio;
+              g.gain.setValueAtTime(0.0001, now + at);
+              g.gain.exponentialRampToValueAtTime(0.035, now + at + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + at + len);
+              o.connect(g).connect(audio.destination);
+              o.start(now + at);
+              o.stop(now + at + len + 0.02);
+            });
+          });
+        } catch {}
+      }
+      function replay(el, cls) {
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+      }
+      $('honkBtn').addEventListener('click', () => {
+        horn();
+        replay($('honkBtn').firstElementChild, 'hop');
+        showCouplet(coupletAt + 1);
+      });
+
+      const CHAI = ['#FFF1D8', '#F9DDAF', '#F2C27C', '#E8A44B', '#DE8E2C', '#D67C14'];
+      const chaiColor = (level) => CHAI[Math.max(0, Math.min(5, Math.floor(level * 5 + 0.001)))];
+      function drawPot(el) {
+        const id = `clip-${el.id}`;
+        el.innerHTML = `<svg viewBox="0 0 240 236" ${INK} aria-hidden="true" class="w-full h-auto">
+          <clipPath id="${id}"><path d="M42 78h156l-12 96q-3 18-22 18H76q-19 0-22-18z"/></clipPath>
+          ${[78, 120, 162].map((x, i) => `<path class="puff" style="animation-delay:-${i}s" d="M${x} 58q-12-13 0-25t0-25" stroke="rgb(var(--soft))" stroke-width="5"/>`).join('')}
+          <path d="M42 78h156l-12 96q-3 18-22 18H76q-19 0-22-18z" fill="#EAF6F8"/>
+          <g clip-path="url(#${id})" stroke="none"><g class="wavy"><path class="tea" d="M0 104q15-10 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0 30 0V200H0z"/></g>
+            ${[80, 106, 134, 160].map((x, i) => `<circle class="bub" style="animation-delay:-${(i * 0.45).toFixed(2)}s" cx="${x}" cy="${150 - (i % 2) * 18}" r="${4 + (i % 3)}" fill="#fff" fill-opacity=".6"/>`).join('')}</g>
+          <path d="M42 78h156l-12 96q-3 18-22 18H76q-19 0-22-18zM62 92l8 72" stroke-width="4"/><path d="M62 92l8 72" stroke="#fff" stroke-width="6"/>
+          <path d="M34 70h172v12H34z" fill="#FFC21A"/><path d="M34 76H12M206 76h22" stroke-width="13"/><path d="M32 76H12M208 76h20" stroke="#F47B20" stroke-width="7"/>
+          ${[82, 104, 126, 148].map((x, i) => `<path class="flame" style="animation-delay:-${(i * 0.13).toFixed(2)}s" d="M${x} 220q-11-11 0-24q1 7 6 8q0-9 5-13q11 15 2 29z" fill="${['#F47B20', '#FFC21A', '#E6246E', '#FFC21A'][i]}" stroke-width="2.500"/>`).join('')}
+          <path d="M56 218h128v14H56z" fill="#1746A2"/><path d="M70 225h100" stroke="#FFC21A" stroke-dasharray="1 9" stroke-width="5"/>
+        </svg>`;
+      }
+      drawPot($('brewPot'));
+      drawPot($('focusPot'));
+
+      // Today's brew: every small step gives the milk more colour. Starts fresh each day, with no streaks to lose.
+      const BREW_KEY = 'karakchai_brew';
+      const BREW_LINES = ['The milk is on. Any small step gives it colour.', 'Patti is in. Nice start.', 'It\'s turning. Keep it slow.', 'Smells like chai in here.', 'Nearly golden.', 'Golden karak. That\'s a good day.'];
+      function readBrew() {
+        try {
+          const b = JSON.parse(localStorage.getItem(BREW_KEY));
+          if (b?.day === ymd(new Date()) && Number.isFinite(b.n)) return b;
+        } catch {}
+        return { day: ymd(new Date()), n: 0 };
+      }
+      function showBrew() {
+        const n = Math.min(5, readBrew().n);
+        $('brewPot').style.setProperty('--chai', chaiColor(n / 5));
+        $('brewText').textContent = BREW_LINES[n];
+      }
+      function addWin() {
+        const b = readBrew();
+        b.n += 1;
+        try { localStorage.setItem(BREW_KEY, JSON.stringify(b)); } catch {}
+        showBrew();
+        if (b.n === 5) pour('Karak ho gayi!');
+      }
+
+      const still = () => document.documentElement.classList.contains('calm') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function pour(word) {
+        document.querySelector('.pour')?.remove();
+        if (still()) return showToast(word);
+        const el = document.createElement('div');
+        el.className = 'pour';
+        el.innerHTML = `<div class="pour-card"><div class="pour-disc"></div>
+          ${Array.from({ length: 22 }, (_, i) => {
+            const a = (i / 22) * Math.PI * 2, r = 170 + (i % 4) * 38;
+            return `<i class="petal" style="--x:${Math.round(Math.cos(a) * r)}px;--y:${Math.round(Math.sin(a) * r + 60)}px;--r:${i * 67}deg;background:${['#E6246E', '#FF7FAE', '#FFC21A', '#D7261E'][i % 4]}"></i>`;
+          }).join('')}
+          <svg class="pour-glass" viewBox="0 0 400 400" ${INK}>
+            <path d="M118 200h108l-15 142h-78z" fill="#F3FBFF"/>
+            <path class="pour-fill" d="M121 222h102l-12.500 118h-77z" fill="#D67C14" stroke="none"/>
+            <path class="pour-stream" d="M180 146q-8 60-8 190" stroke="#D67C14" stroke-width="13"/>
+            <path d="M118 200h108l-15 142h-78zM146 262l6 78M172 262v78M198 262l-6 78" stroke-width="5"/>
+          </svg>
+          <div class="pour-kettle">${artHtml('kettle')}</div>
+          <div class="pour-word font-display text-4xl" role="status">${esc(word)}</div></div>`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3150);
+      }
+
+      $('motionBtn').addEventListener('click', () => {
+        const off = document.documentElement.classList.toggle('calm');
+        localStorage.setItem('karakchai_motion', off ? 'off' : 'on');
+        showMotion();
+      });
+      function showMotion() { $('motionBtn').textContent = document.documentElement.classList.contains('calm') ? 'Play motion' : 'Pause motion'; }
 
       // ---------- Applications page ----------
       function glass(status) {
@@ -1454,7 +1840,8 @@
         $('viewCardsBtn').setAttribute('aria-pressed', viewMode === 'cards');
         if (!list.length) {
           const filtered = apps.length > 0;
-          $('dashboardContainer').innerHTML = `<div class="panel px-6 py-10 text-center">
+          $('dashboardContainer').innerHTML = `<div class="panel px-6 py-8 text-center">
+            <div class="w-64 max-w-full mx-auto mb-3">${artHtml('cat')}</div>
             <p class="font-display text-xl">The kettle is empty here</p>
             <p class="text-soft mt-1">${filtered ? 'Nothing matches these filters.' : 'Paste your first link at the top.'}</p>
             ${filtered ? '<button type="button" data-clear-filters class="btn mt-4">Show everything</button>' : ''}
@@ -1462,8 +1849,10 @@
           return;
         }
         if (viewMode === 'table') {
-          $('dashboardContainer').innerHTML = `<ul class="panel divide-y divide-line px-4 sm:px-6">${list.map((item) => `
-            <li class="py-4">
+          $('dashboardContainer').innerHTML = `<ul class="frame divide-y divide-line px-3 sm:px-5">${list.map((item) => `
+            <li class="py-4 flex gap-3 sm:gap-4">
+              ${badge(item)}
+              <div class="flex-1 min-w-0">
               <div class="flex items-baseline gap-2">
                 <button type="button" data-open-drawer="${esc(item.id)}" class="text-left text-lg font-semibold leading-snug hover:text-clay min-w-0 break-words">${esc(nameOf(item))}</button>
                 <span class="leader" aria-hidden="true"></span>
@@ -1476,11 +1865,12 @@
                 </div>
                 <div class="flex items-center gap-1 ml-auto">${statusSelect(item)}${editBtn(item)}${openLink(item)}</div>
               </div>
+              </div>
             </li>`).join('')}</ul>`;
           return;
         }
         $('dashboardContainer').innerHTML = `<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">${list.map((item) => `
-          <article class="slip-wrap"><div class="slip flex flex-col">
+          <article class="slip-wrap"><div class="slip flex flex-col" style="--cat:${catOf(item).color}">
             <div class="flex items-baseline justify-between gap-3 pb-2 mb-3 border-b border-dashed border-line"><span class="cat text-sm text-soft" style="--cat:${catOf(item).color}">${esc(catOf(item).label)}</span>${whenHtml(item)}</div>
             <button type="button" data-open-drawer="${esc(item.id)}" class="text-left text-lg font-semibold leading-snug hover:text-clay break-words">${esc(nameOf(item))}</button>
             <p class="text-[15px] text-soft mt-1">${esc([item.role ? item.organization : '', item.location].filter(Boolean).join(', '))}</p>
@@ -1507,7 +1897,11 @@
         item.status = e.target.value;
         saveApps();
         renderAll();
-        showToast({ Applied: 'Served! That one is out the door.', Interview: 'A chai chat! Well done.', Offer: 'Karak! You got an offer.', Rejected: 'Cold cup noted. On to the next one.' }[item.status] || 'Back in the kettle');
+if (item.status === 'Applied') { addWin(); pour('Served!'); }
+        else if (item.status === 'Interview') { addWin(); pour('Chai chat!'); }
+        else if (item.status === 'Offer') { addWin(); pour('Karak!'); }
+        else if (item.status === 'Rejected') { showCouplet(2); showToast('Cold cup set aside. Pappu yaar, tang na kar.'); }
+        else showToast('Back in the kettle');
       });
       $('searchInput').addEventListener('input', () => { searchQuery = $('searchInput').value; renderDashboard(); });
       $('viewTableBtn').addEventListener('click', () => { viewMode = 'table'; renderDashboard(); });
@@ -1522,23 +1916,42 @@
       });
 
       // ---------- Skill Tapri ----------
+      const ROUTE = ['Karachi', 'Hyderabad', 'Sukkur', 'Multan', 'Lahore', 'Islamabad', 'Naran', 'Gilgit', 'Hunza', 'Khunjerab'];
+      const stopsFor = (n) => Array.from({ length: n + 1 }, (_, i) => ROUTE[Math.round((i / Math.max(1, n)) * (ROUTE.length - 1))]);
+      const parkedAt = {};
       function renderUpskill() {
         const all = upskillTracks.flatMap((t) => t.steps || []);
         const done = all.filter((s) => s.done).length;
-        $('upskillTotalBadge').textContent = done ? `${done} small ${done === 1 ? 'win' : 'wins'} so far` : '';
-        $('upskillEncouragement').textContent = done ? 'No dates here. Pick up wherever you like.' : 'No dates here. One checkbox is plenty for today.';
+        $('upskillTotalBadge').textContent = done ? `${done} ${done === 1 ? 'stop' : 'stops'} so far` : '';
+        $('upskillEncouragement').textContent = done ? 'Every step drives your truck further north. Pick up wherever you like.' : 'Every step drives your truck from Karachi to Khunjerab. One stop is plenty for today.';
         $('upskillGrid').innerHTML = upskillTracks.map((track) => {
           const steps = track.steps || [];
           const n = steps.filter((s) => s.done).length;
-          return `<article class="panel p-5">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0"><h3 class="font-display text-xl leading-tight break-words">${esc(track.title)}</h3><p class="text-soft text-[15px] mt-1">${esc(track.subtitle || '')}</p></div>
-              ${isWebLink(track.url) ? `<a href="${esc(track.url)}" target="_blank" rel="noopener noreferrer" class="icon-btn text-lg" aria-label="Open ${esc(track.title)}">↗</a>` : ''}
+          const stops = stopsFor(steps.length);
+          const left = (i) => 12 + (steps.length ? i / steps.length : 0) * 74;
+          const from = parkedAt[track.id] ?? n;
+          const place = !steps.length ? 'Parked in Karachi' : n === steps.length ? `Reached ${stops[n]}! Chai at the top.` : n ? `Now in ${stops[n]}. Next stop, ${stops[n + 1]}.` : `Engine warm in ${stops[0]}. First stop, ${stops[1]}.`;
+          return `<article class="panel overflow-hidden border-2">
+            <div class="trip" role="progressbar" aria-label="Progress" aria-valuenow="${n}" aria-valuemax="${steps.length}" aria-valuetext="${esc(place)}">
+              ${HILLS}
+              ${steps.map((_, i) => `<span class="milestone ${i < n ? 'passed' : ''}" style="left:${left(i + 1)}%"></span>`).join('')}
+              <div class="road"></div>
+              <div class="trip-truck" data-trip="${esc(track.id)}" data-to="${left(n)}" style="left:${left(from)}%">${MINI_TRUCK}</div>
             </div>
-            <div class="h-2 rounded-full bg-sunk border border-line overflow-hidden my-4" role="progressbar" aria-label="Progress" aria-valuenow="${n}" aria-valuemax="${steps.length}"><div class="h-full bg-leaf" style="width:${steps.length ? (n / steps.length) * 100 : 0}%"></div></div>
-            ${steps.map((step, i) => `<label class="flex items-start gap-3 py-1.5 cursor-pointer"><input type="checkbox" data-track-id="${esc(track.id)}" data-step-idx="${i}" ${step.done ? 'checked' : ''} class="w-5 h-5 mt-0.5 shrink-0 accent-[#2F6F5E]" /><span class="${step.done ? 'line-through text-soft' : ''}">${esc(step.text)}</span></label>`).join('')}
+            <div class="p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0"><h3 class="font-display text-2xl leading-tight break-words">${esc(track.title)}</h3><p class="font-semibold text-leaf mt-1">${esc(place)}</p></div>
+                ${isWebLink(track.url) ? `<a href="${esc(track.url)}" target="_blank" rel="noopener noreferrer" class="icon-btn text-lg" aria-label="Open ${esc(track.title)}">↗</a>` : ''}
+              </div>
+              <div class="mt-3">${steps.map((step, i) => `<label class="flex items-start gap-3 py-1.5 cursor-pointer"><input type="checkbox" data-track-id="${esc(track.id)}" data-step-idx="${i}" ${step.done ? 'checked' : ''} class="w-5 h-5 mt-0.5 shrink-0 accent-[#C41C48]" /><span class="flex-1 ${step.done ? 'line-through text-soft' : ''}">${esc(step.text)}</span>${isWebLink(step.url) ? `<a href="${esc(step.url)}" target="_blank" rel="noopener noreferrer" class="text-clay font-bold px-2" aria-label="Open ${esc(step.text)}">↗</a>` : ''}</label>`).join('')}</div>
+            </div>
           </article>`;
         }).join('');
+        requestAnimationFrame(() => requestAnimationFrame(() => $('upskillGrid').querySelectorAll('[data-trip]').forEach((el) => {
+          const to = `${el.dataset.to}%`;
+          if (el.style.left !== to) { el.classList.add('go'); el.style.left = to; }
+        })));
+        upskillTracks.forEach((t) => { parkedAt[t.id] = (t.steps || []).filter((s) => s.done).length; });
       }
       $('upskillGrid').addEventListener('change', (e) => {
         const { trackId, stepIdx } = e.target.dataset;
@@ -1547,6 +1960,11 @@
         step.done = e.target.checked;
         saveUpskillTracks();
         renderUpskill();
+        if (step.done) {
+          addWin();
+          const track = upskillTracks.find((t) => String(t.id) === trackId);
+          if (track.steps.every((x) => x.done)) setTimeout(() => pour('Pohanch gaye!'), 900);
+        }
         $('upskillGrid').querySelector(`[data-track-id="${CSS.escape(trackId)}"][data-step-idx="${stepIdx}"]`)?.focus();
       });
       $('addTrackUrlForm').addEventListener('submit', (e) => {
@@ -1578,6 +1996,11 @@
         const s = Math.ceil(focusLeft / 1000);
         $('focusTimerDisplay').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
         $('focusTimerToggleBtn').textContent = focusTick ? 'Pause' : 'Start';
+        const through = 1 - focusLeft / FOCUS_MS;
+        $('focusPot').style.setProperty('--chai', chaiColor(through * 1.25));
+        $('focusPot').classList.toggle('boiling', !!focusTick);
+        $('focusStage').textContent = !focusTick && !through ? 'Put a 20-minute chai on and do one small thing'
+          : ['Milk is on', 'Patti going in', 'Slow simmer', 'Colour is coming', 'Turning golden'][Math.min(4, Math.floor(through * 5))];
       }
       function stopFocus() { clearInterval(focusTick); focusTick = null; }
       $('focusTimerToggleBtn').addEventListener('click', () => {
@@ -1587,7 +2010,7 @@
           focusEnds = Date.now() + focusLeft;
           focusTick = setInterval(() => {
             focusLeft = Math.max(0, focusEnds - Date.now());
-            if (!focusLeft) { stopFocus(); focusLeft = FOCUS_MS; showToast('20 minutes done. Go have some chai.'); }
+            if (!focusLeft) { stopFocus(); focusLeft = FOCUS_MS; addWin(); pour('Chai ready!'); }
             showFocus();
           }, 500);
         }
@@ -1603,6 +2026,7 @@
           return past(a) - past(b) || a.deadline.localeCompare(b.deadline);
         });
         $('downloadAllIcsBtn').disabled = !onCalendar().length;
+        renderBoard();
         const link = (url, label) => isWebLink(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="font-semibold hover:text-clay break-words">${esc(label)} ↗</a>` : `<span class="font-semibold break-words">${esc(label)}</span>`;
         $('calHardList').innerHTML = dated.length ? dated.map((a) => {
           const on = a.calendarSync !== false;
@@ -1625,46 +2049,359 @@
       });
       $('downloadAllIcsBtn').addEventListener('click', () => downloadIcs(onCalendar(), 'karakchai-dates.ics'));
 
-      const EMBED_KEY = 'karakchai_gcal_embed';
-      function showEmbed(raw) {
-        const src = ((raw || '').match(/src=["']([^"']+)["']/i)?.[1] || raw || '').replace(/&amp;/g, '&').trim();
-        const ok = /^https:\/\/calendar\.google\.com\//i.test(src);
-        $('gcalEmbedWrap').classList.toggle('hidden', !ok);
-        if (ok) $('gcalIframe').src = src; else $('gcalIframe').removeAttribute('src');
-        return ok ? src : '';
+      // ---------- Calendar board ----------
+      // notes: { id, text, color, day, done }. events: copies of Google Calendar dates, brought in by a link.
+      const BOARD_KEY = 'karakchai_board_v1';
+      const NOTE_COLORS = ['#FFD84A', '#FF9EC4', '#8FE0B4', '#8CCBFF', '#FFB072', '#CDB0FF'];
+      const PADS = [['Chai break', 4], ['Learn for 20 min', 2], ['Apply to one', 1], ['Prep for a chat', 3], ['Rest day', 5], ['Small win!', 0]];
+      let board = loadBoard();
+      let calView = innerWidth < 640 ? 'week' : 'month';
+      let calAt = ymd(new Date());
+      let noteColor = 0;
+      let picked = null; // { id } or { pad } waiting for a day
+      let openNoteId = null;
+      let landedId = null;
+      function loadBoard() {
+        let raw = null;
+        try {
+          raw = localStorage.getItem(BOARD_KEY);
+          const b = JSON.parse(raw);
+          if (b && Array.isArray(b.notes) && Array.isArray(b.events)) return b;
+          if (raw) localStorage.setItem(`${BOARD_KEY}_unreadable`, raw);
+        } catch { try { if (raw) localStorage.setItem(`${BOARD_KEY}_unreadable`, raw); } catch {} }
+        return { notes: [], events: [] };
       }
-      const savedEmbed = localStorage.getItem(EMBED_KEY) || '';
-      $('gcalEmbedInput').value = savedEmbed;
-      showEmbed(savedEmbed);
-      $('saveGcalEmbedBtn').addEventListener('click', () => {
-        const raw = $('gcalEmbedInput').value.trim();
-        const src = showEmbed(raw);
-        if (raw && !src) return showToast('That needs to be a calendar.google.com embed link');
-        localStorage.setItem(EMBED_KEY, src);
-        showToast(src ? 'Calendar added' : 'Calendar hidden');
+      const saveBoard = () => saveList(BOARD_KEY, board);
+      const shift = (day, n) => { const d = new Date(day + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+      const mondayOf = (day) => shift(day, -((new Date(day + 'T00:00:00').getDay() + 6) % 7));
+      const tiltOf = (id) => `${([...String(id)].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7) % 60) / 10 - 3}deg`;
+      const clock = (t) => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`; };
+      const noteHtml = (n) => `<button type="button" data-note="${esc(n.id)}" class="postit ${n.done ? 'done' : ''} ${picked?.id === n.id ? 'picked' : ''} ${landedId === n.id ? 'landed' : ''}" style="--note:${NOTE_COLORS[n.color] || NOTE_COLORS[0]};--tilt:${tiltOf(n.id)}">${esc(n.text)}</button>`;
+
+      function renderBoard() {
+        document.querySelectorAll('[data-cal-view]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.calView === calView));
+        $('boardWrap').classList.toggle('hidden', calView === 'google');
+        $('googleWrap').classList.toggle('hidden', calView !== 'google');
+        $('noteColors').innerHTML = NOTE_COLORS.map((c, i) => `<button type="button" class="swatch" data-color="${i}" aria-pressed="${i === noteColor}" aria-label="${['Yellow', 'Pink', 'Green', 'Blue', 'Orange', 'Purple'][i]}" style="--note:${c}"></button>`).join('');
+        $('notePads').innerHTML = board.notes.filter((n) => !n.day).map(noteHtml).join('')
+          + PADS.map(([text, color], i) => `<button type="button" data-pad="${i}" class="postit ${picked?.pad === i ? 'picked' : ''}" style="--note:${NOTE_COLORS[color]};--tilt:${tiltOf(text)}">${esc(text)}</button>`).join('');
+        $('noteHint').textContent = picked ? 'Now tap a day.' : 'Drag one onto a day, or tap it and then tap a day.';
+        $('boardWrap').classList.toggle('placing', !!picked);
+        if (calView === 'google') return;
+
+        const week = calView === 'week';
+        const month = calAt.slice(0, 7);
+        const today = ymd(new Date());
+        const thisMonth = month === today.slice(0, 7);
+        // This month opens on this week and looks ahead. Weeks gone by stay out of the way.
+        const first = week ? mondayOf(calAt) : thisMonth ? mondayOf(today) : mondayOf(`${month}-01`);
+        let count = week ? 7 : thisMonth ? 35 : 28;
+        if (!week) while (shift(first, count).slice(0, 7) === month) count += 7;
+        const at = (day, opts) => new Date(day + 'T00:00:00').toLocaleDateString('en-GB', opts);
+        $('calTitle').textContent = week ? `${shortDate(first)} to ${shortDate(shift(first, 6))}` : thisMonth && Number(today.slice(8)) > 15 ? `${at(first, { month: 'long' })} to ${at(shift(first, count - 1), { month: 'long', year: 'numeric' })}` : at(calAt, { month: 'long', year: 'numeric' });
+        const html = Array.from({ length: count }, (_, i) => {
+          const day = shift(first, i);
+          const due = apps.filter((a) => a.deadline === day && a.calendarSync !== false).map((a) => `<button type="button" class="ev due" data-open-app="${esc(a.id)}">${esc(nameOf(a))}</button>`);
+          const evs = board.events.filter((e) => e.start.slice(0, 10) <= day && (e.lastDay || e.start.slice(0, 10)) >= day).sort((a, b) => a.start.localeCompare(b.start)).map((e) => {
+            const body = `${e.start.length > 10 ? `${clock(e.start.slice(11, 16))} ` : ''}${esc(e.title)}`;
+            const kind = e.kind === 'learn' ? 'learn' : '';
+            return isWebLink(e.url) ? `<a class="ev ${kind}" href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">${body} ↗</a>` : `<span class="ev ${kind}">${body}</span>`;
+          });
+          const items = [...due, ...evs, ...board.notes.filter((n) => n.day === day).map(noteHtml)];
+          const show = week || items.length <= 4 ? items : items.slice(0, 3);
+          return `<div class="day ${day === today ? 'today' : ''} ${!week && day.slice(0, 7) !== month ? 'off' : ''}" data-day="${day}">
+            <button type="button" class="day-num" data-pick-day="${day}" aria-label="${at(day, { weekday: 'long', day: 'numeric', month: 'long' })}">${week && innerWidth < 640 ? at(day, { weekday: 'short', day: 'numeric' }) : day.endsWith('-01') ? at(day, { day: 'numeric', month: 'short' }) : Number(day.slice(8))}</button>
+            ${show.join('')}${show.length < items.length ? `<button type="button" class="text-sm font-semibold underline mt-1" data-more="${day}">${items.length - show.length} more</button>` : ''}
+          </div>`;
+        }).join('');
+        $('calBoard').innerHTML = `<div class="board-grid ${week ? 'week' : 'month'}">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="dow">${d}</div>`).join('')}${html}</div>`;
+        $('boardNote').textContent = `Post-its stay in this browser. Tap one to add it to Google.${board.events.length ? ` Blue and green dates are a copy of your Google Calendar from ${shortDate(board.copiedOn || today)}.` : ''}`;
+        landedId = null;
+      }
+      function pickUp(what) {
+        if (!picked && !what) return;
+        picked = what;
+        renderBoard();
+      }
+      // Puts a post-it on a day, or back in the tray when day is ''.
+      function placeNote(what, day) {
+        const before = JSON.stringify(board);
+        let note = board.notes.find((n) => n.id === what.id);
+        if (!note) {
+          if (!day) return;
+          const [text, color] = PADS[what.pad];
+          note = { id: `note-${Date.now()}`, text, color, day, done: false };
+        }
+        board.notes = [...board.notes.filter((n) => n !== note), note]; // newest on top of the day's pile
+        note.day = day;
+        picked = null;
+        landedId = note.id;
+        if (!saveBoard()) board = JSON.parse(before);
+        renderBoard();
+      }
+
+      // Dragging works the same with a mouse, a finger or a pen.
+      let drag = null;
+      let justDragged = false;
+      const HOLD_MS = 170;
+      $('pageCalendar').addEventListener('pointerdown', (e) => {
+        const el = e.target.closest('.postit');
+        if (!el || e.button || drag) return;
+        const inTray = !!el.closest('.tray');
+        drag = { el, pointer: e.pointerId, x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, live: false, what: el.dataset.pad !== undefined ? { pad: Number(el.dataset.pad) } : { id: el.dataset.note } };
+        // On a touch screen a note already on the calendar needs a short hold, so the page can still scroll.
+        drag.needHold = e.pointerType === 'touch' && !inTray;
+        if (drag.needHold) drag.hold = setTimeout(startDrag, HOLD_MS);
+      });
+      function startDrag() {
+        if (!drag || drag.live) return;
+        const box = drag.el.getBoundingClientRect();
+        const wide = Math.max(96, Math.min(150, box.width));
+        const text = drag.what.pad !== undefined ? PADS[drag.what.pad][0] : board.notes.find((n) => n.id === drag.what.id)?.text;
+        drag.live = true;
+        picked = null;
+        drag.ghost = document.createElement('div');
+        drag.ghost.className = 'postit ghost';
+        drag.ghost.style.cssText = `--note:${drag.el.style.getPropertyValue('--note')};width:${wide}px`;
+        drag.ghost.textContent = text;
+        document.body.appendChild(drag.ghost);
+        drag.half = [wide / 2, 22];
+        drag.lean = 0;
+        drag.el.classList.add('leaving');
+        navigator.vibrate?.(12);
+        dragFrame();
+      }
+      function dragFrame() {
+        if (!drag?.live) return;
+        const dx = drag.x - (drag.px ?? drag.x);
+        drag.px = drag.x;
+        drag.lean += (Math.max(-22, Math.min(22, dx * 1.6)) - drag.lean) * 0.18;
+        drag.ghost.style.transform = `translate(${drag.x - drag.half[0]}px, ${drag.y - drag.half[1]}px) rotate(${still() ? 0 : drag.lean - 3}deg) scale(1.08)`;
+        const edge = 70;
+        if (drag.y < edge) scrollBy(0, -9);
+        else if (drag.y > innerHeight - edge) scrollBy(0, 9);
+        const under = document.elementFromPoint(drag.x, drag.y);
+        const target = under?.closest('.day') || under?.closest('.tray');
+        if (target !== drag.target) {
+          drag.target?.classList.remove('over');
+          target?.classList.add('over');
+          drag.target = target;
+        }
+        requestAnimationFrame(dragFrame);
+      }
+      addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.pointer) return;
+        [drag.x, drag.y] = [e.clientX, e.clientY];
+        if (drag.live) return;
+        if (Math.hypot(drag.x - drag.sx, drag.y - drag.sy) < 6) return;
+        if (drag.needHold) { clearTimeout(drag.hold); drag = null; } else startDrag();
+      });
+      function endDrag(drop) {
+        if (!drag) return;
+        const d = drag;
+        drag = null;
+        clearTimeout(d.hold);
+        if (!d.live) return;
+        d.ghost.remove();
+        d.target?.classList.remove('over');
+        justDragged = true;
+        setTimeout(() => { justDragged = false; }, 60);
+        if (drop && d.target?.dataset.day) placeNote(d.what, d.target.dataset.day);
+        else if (drop && d.target?.classList.contains('tray') && d.what.id) placeNote(d.what, '');
+        else renderBoard();
+      }
+      addEventListener('pointerup', (e) => { if (e.pointerId === drag?.pointer) { [drag.x, drag.y] = [e.clientX, e.clientY]; if (drag.live) { const u = document.elementFromPoint(drag.x, drag.y); const t = u?.closest('.day') || u?.closest('.tray'); if (t !== drag.target) { drag.target?.classList.remove('over'); drag.target = t; } } endDrag(true); } });
+      addEventListener('pointercancel', (e) => { if (e.pointerId === drag?.pointer) endDrag(false); });
+      document.addEventListener('touchmove', (e) => { if (drag?.live) e.preventDefault(); }, { passive: false });
+      $('pageCalendar').addEventListener('contextmenu', (e) => { if (e.target.closest('.postit')) e.preventDefault(); });
+      $('pageCalendar').addEventListener('dragstart', (e) => e.preventDefault());
+
+      $('pageCalendar').addEventListener('click', (e) => {
+        if (justDragged) return;
+        const hit = (sel) => e.target.closest(sel);
+        let el;
+        if ((el = hit('[data-cal-view]'))) { calView = el.dataset.calView; picked = null; renderBoard(); showEmbed(); }
+        else if ((el = hit('[data-color]'))) { noteColor = Number(el.dataset.color); renderBoard(); }
+        else if (picked && (el = hit('.day'))) placeNote(picked, el.dataset.day);
+        else if ((el = hit('[data-pad]'))) pickUp(picked?.pad === Number(el.dataset.pad) ? null : { pad: Number(el.dataset.pad) });
+        else if ((el = hit('[data-note]'))) openNote(el.dataset.note);
+        else if ((el = hit('[data-open-app]'))) openRecipeDrawer(el.dataset.openApp);
+        else if ((el = hit('[data-more],[data-pick-day]'))) { calAt = el.dataset.more || el.dataset.pickDay; calView = 'week'; renderBoard(); }
+      });
+      $('noteForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = $('noteText').value.trim();
+        if (!text) return $('noteText').focus();
+        const note = { id: `note-${Date.now()}`, text, color: noteColor, day: '', done: false };
+        board.notes.unshift(note);
+        if (!saveBoard()) { board.notes.shift(); return; }
+        $('noteText').value = '';
+        noteColor = (noteColor + 1) % NOTE_COLORS.length;
+        landedId = note.id;
+        renderBoard();
+      });
+      const step = (n) => {
+        if (calView === 'week') calAt = shift(calAt, 7 * n);
+        else { const d = new Date(`${calAt.slice(0, 7)}-01T00:00:00`); d.setMonth(d.getMonth() + n); calAt = ymd(d); }
+        renderBoard();
+      };
+      $('calPrev').addEventListener('click', () => step(-1));
+      $('calNext').addEventListener('click', () => step(1));
+      $('calToday').addEventListener('click', () => { calAt = ymd(new Date()); renderBoard(); });
+
+      function openNote(id) {
+        const n = board.notes.find((x) => x.id === id);
+        if (!n) return;
+        openNoteId = id;
+        $('noteEdit').value = n.text;
+        $('noteDay').textContent = n.day ? shortDate(n.day) : 'Not on a day yet';
+        $('noteDone').textContent = n.done ? 'Not done after all' : 'Done!';
+        $('noteMove').textContent = n.day ? 'Move to another day' : 'Pick a day';
+        $('noteGoogle').classList.toggle('hidden', !n.day);
+        if (n.day) $('noteGoogle').href = noteToGoogle(n);
+        openLayer($('noteModal'), $('noteDone'));
+      }
+      const noteToGoogle = (n) => `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: n.text, dates: `${n.day.replace(/-/g, '')}/${dayAfter(n.day).replace(/-/g, '')}` })}`;
+      const openedNote = () => board.notes.find((x) => x.id === openNoteId);
+      function closeNote() {
+        const n = openedNote();
+        const text = $('noteEdit').value.trim();
+        if (n && text && text !== n.text) { n.text = text; saveBoard(); }
+        openNoteId = null;
+        closeLayer($('noteModal'));
+        renderBoard();
+      }
+      $('noteEdit').addEventListener('input', () => { const n = openedNote(); if (n?.day) $('noteGoogle').href = noteToGoogle({ ...n, text: $('noteEdit').value.trim() || n.text }); });
+      $('noteClose').addEventListener('click', closeNote);
+      $('noteDone').addEventListener('click', () => {
+        const n = openedNote();
+        n.done = !n.done;
+        saveBoard();
+        closeNote();
+        if (n.done) { addWin(); if (!document.querySelector('.pour')) showToast('Shabash! One more off the wall.'); }
+      });
+      $('noteMove').addEventListener('click', () => { const id = openNoteId; closeNote(); pickUp({ id }); $('boardWrap').scrollIntoView({ block: 'nearest' }); showToast('Now tap a day'); });
+      $('noteBin').addEventListener('click', () => { board.notes = board.notes.filter((x) => x.id !== openNoteId); saveBoard(); closeNote(); });
+
+      // A setup link carries dates and tracks after the #, which browsers never send to a server.
+      async function readSetup(raw) {
+        const zipped = raw.startsWith('z.'); // z. means deflate-raw, to keep the link short
+        const bytes = Uint8Array.from(atob(raw.replace(/^z\./, '').replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+        const body = new Blob([bytes]).stream();
+        return JSON.parse(await new Response(zipped ? body.pipeThrough(new DecompressionStream('deflate-raw')) : body).text());
+      }
+      let delivery = null;
+      function offerSetup(d) {
+        const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+        const when = (v) => { const m = str(v, 16).match(/^(\d{4}-\d{2}-\d{2})(T([01]\d|2[0-3]):[0-5]\d)?$/); return m && isRealDate(m[1]) ? m[0] : ''; };
+        const events = (Array.isArray(d.events) ? d.events : []).filter((e) => e && typeof e === 'object').map((e) => {
+          const start = when(e.start), end = when(e.end);
+          const lastDay = end > start ? end.slice(0, 10) : ''; // an all-day end is the last day itself
+          return { id: str(String(e.id ?? ''), 120) || `${start}-${str(e.title, 60)}`, title: str(e.title, 120), start, end, url: isWebLink(str(e.url, 2000)) ? str(e.url, 2000) : '', ...(e.kind === 'learn' ? { kind: 'learn' } : {}), ...(lastDay > start.slice(0, 10) ? { lastDay } : {}) };
+        }).filter((e) => e.start && e.title);
+        const tracks = (Array.isArray(d.tracks) ? d.tracks : []).filter((t) => t && str(t.title, 120)).map((t) => ({
+          id: str(String(t.id ?? ''), 120) || `track-${str(t.title, 60)}`, title: str(t.title, 120), subtitle: str(t.subtitle, 200), tag: 'Track', url: isWebLink(str(t.url, 2000)) ? str(t.url, 2000) : '',
+          steps: (Array.isArray(t.steps) ? t.steps : []).map((s, i) => {
+            const url = str(s?.url || t.stepUrls?.[i], 2000);
+            return { text: str(typeof s === 'string' ? s : s?.text, 200), done: false, ...(isWebLink(url) ? { url } : {}) };
+          }).filter((s) => s.text)
+        }));
+        const email = isEmail(d.email) ? d.email : '';
+        if (!events.length && !tracks.length && !email) return showToast('There was nothing to add in that.');
+        // Tracks replaced by new ones may go, but only if nothing in them was ticked.
+        const retire = (Array.isArray(d.retire) ? d.retire : []).map(String);
+        delivery = { events, tracks, email, retire };
+        const parts = [events.length && `${events.length} ${events.length === 1 ? 'date' : 'dates'}`, tracks.length && `${tracks.length} learning ${tracks.length === 1 ? 'track' : 'tracks'}`, email && 'your Google Calendar view'].filter(Boolean);
+        $('setupText').textContent = `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}. Your own post-its and list stay as they are.`;
+        openLayer($('setupModal'), $('setupYes'));
+      }
+      $('setupNo').addEventListener('click', () => closeLayer($('setupModal')));
+      $('setupYes').addEventListener('click', () => {
+        const { events, tracks, email, retire } = delivery;
+        closeLayer($('setupModal'));
+        if (events.length) {
+          const ids = new Set(events.map((e) => e.id));
+          board.events = [...board.events.filter((e) => !ids.has(e.id)), ...events];
+          board.copiedOn = ymd(new Date());
+          if (!saveBoard()) return;
+        }
+        if (tracks.length) {
+          tracks.forEach((t) => {
+            const old = upskillTracks.find((x) => String(x.id) === t.id);
+            if (!old) return upskillTracks.push(t);
+            const ticked = new Set((old.steps || []).filter((s) => s.done).map((s) => s.text));
+            Object.assign(old, t, { steps: t.steps.map((s) => ({ ...s, done: ticked.has(s.text) })) });
+          });
+          upskillTracks = upskillTracks.filter((t) => !retire.includes(String(t.id)) || (t.steps || []).some((x) => x.done));
+          if (!saveUpskillTracks()) return;
+        }
+        if (email) localStorage.setItem(EMBED_KEY, toEmbedUrl(email));
+        if (events.length) { const next = events.map((e) => e.start.slice(0, 10)).sort().find((x) => x >= ymd(new Date())); if (next) calAt = next; }
+        renderUpskill();
+        openPage(events.length || email ? 'calendar' : 'skills');
+        pour('Delivered!');
+      });
+
+      const EMBED_KEY = 'karakchai_gcal_embed';
+      const isEmail = (v) => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v);
+      // Accepts a Gmail address, an embed link, or the whole embed code.
+      function toEmbedUrl(raw) {
+        const v = (raw || '').trim();
+        if (isEmail(v)) {
+          const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Karachi';
+          return `https://calendar.google.com/calendar/embed?${new URLSearchParams({ src: v, ctz: zone, wkst: '2', showPrint: '0', showTitle: '0', showCalendars: '0' })}`;
+        }
+        const src = (v.match(/src=["']([^"']+)["']/i)?.[1] || v).replace(/&amp;/g, '&');
+        return /^https:\/\/calendar\.google\.com\/calendar\//i.test(src) ? src : '';
+      }
+      function showEmbed() {
+        const saved = toEmbedUrl(localStorage.getItem(EMBED_KEY));
+        $('gcalSetup').classList.toggle('hidden', !!saved);
+        $('gcalEmbedWrap').classList.toggle('hidden', !saved);
+        // Loaded only while the page is open, so the rest of the app never waits for Google.
+        if (!saved || calView !== 'google' || $('pageCalendar').classList.contains('hidden')) return;
+        const u = new URL(saved);
+        if (!u.searchParams.has('mode')) u.searchParams.set('mode', innerWidth < 640 ? 'AGENDA' : 'MONTH');
+        if ($('gcalIframe').getAttribute('src') !== u.href) $('gcalIframe').src = u.href;
+      }
+      $('gcalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = toEmbedUrl($('gcalEmbedInput').value);
+        if (!url) return showToast('That should be a Gmail address, like you@gmail.com');
+        localStorage.setItem(EMBED_KEY, url);
+        showEmbed();
+      });
+      $('gcalChangeBtn').addEventListener('click', () => {
+        localStorage.removeItem(EMBED_KEY);
+        $('gcalIframe').removeAttribute('src');
+        showEmbed();
+        $('gcalEmbedInput').value = '';
+        $('gcalEmbedInput').focus();
       });
 
       // ---------- Pages, theme, layers ----------
       const PAGES = { apps: 'pageApps', skills: 'pageSkills', calendar: 'pageCalendar' };
-      document.querySelectorAll('.page-tab').forEach((btn) => btn.addEventListener('click', () => {
-        Object.entries(PAGES).forEach(([page, id]) => $(id).classList.toggle('hidden', page !== btn.dataset.page));
-        document.querySelectorAll('.page-tab').forEach((b) => (b === btn ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
-        if (btn.dataset.page === 'calendar') renderCalendarPage();
-      }));
+      function openPage(name) {
+        Object.entries(PAGES).forEach(([page, id]) => $(id).classList.toggle('hidden', page !== name));
+        document.querySelectorAll('.page-tab').forEach((b) => (b.dataset.page === name ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+        if (name === 'calendar') { renderCalendarPage(); showEmbed(); } else pickUp(null);
+      }
+      document.querySelectorAll('.page-tab').forEach((btn) => btn.addEventListener('click', () => openPage(btn.dataset.page)));
       function applyTheme(mode) {
         document.documentElement.classList.toggle('dark', mode === 'dark');
-        $('themeLabel').textContent = mode === 'dark' ? 'Light mode' : 'Dark mode';
+        $('themeLabel').textContent = mode === 'dark' ? 'Day' : 'Night';
         localStorage.setItem('karakchai_theme', mode);
       }
       applyTheme(localStorage.getItem('karakchai_theme') === 'dark' ? 'dark' : 'light');
       $('themeToggleBtn').addEventListener('click', () => applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark'));
 
       // Escape and a click outside close everything except the edit form, so nothing typed is lost.
-      const closers = [['deleteModal', () => closeLayer($('deleteModal'))], ['clipperModal', () => closeLayer($('clipperModal'))], ['recipeDrawer', closeDrawer]];
+      const closers = [['noteModal', () => closeNote()], ['setupModal', () => closeLayer($('setupModal'))], ['deleteModal', () => closeLayer($('deleteModal'))], ['clipperModal', () => closeLayer($('clipperModal'))], ['recipeDrawer', closeDrawer]];
       closers.forEach(([id, close]) => $(id).addEventListener('mousedown', (e) => { if (e.target === $(id)) close(); }));
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const top = closers.find(([id]) => !$(id).classList.contains('hidden'));
+        pickUp(null);
         if (top && $('editModal').classList.contains('hidden')) top[1]();
       });
 
@@ -1676,6 +2413,10 @@
         renderCalendarPage();
       }
       showFocus();
+      showBrew();
+      showCouplet(coupletAt);
+      showMotion();
+      showEmbed();
       renderAll();
       checkIncoming();
     })();
