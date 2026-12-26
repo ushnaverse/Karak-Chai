@@ -275,6 +275,7 @@
       <div class="hills" aria-hidden="true"><svg viewBox="0 0 1400 200" preserveAspectRatio="none"><path d="M0 200V120L130 40l90 60L360 10l130 100 110-60 120 70L860 20l140 100 110-70 130 60 160-80v170z" style="fill:var(--far)" stroke="#2B0F1E" stroke-width="3"/><path d="M360 10l-46 32 26 2 18 14 20-12 30 8zM860 20l-44 34 28-2 18 14 20-14 26 4zM130 40l-34 22 24 0 14 10 26-10z" fill="#FFF3D6"/><path d="M0 200v-50q180-60 350-10t360 0 350 6 340-20v74z" style="fill:var(--near)" stroke="#2B0F1E" stroke-width="3"/></svg></div>
       <div class="road" aria-hidden="true"></div>
       <div class="relative max-w-[1240px] mx-auto px-4 pt-3 flex flex-wrap justify-center sm:justify-end gap-1.5 z-10">
+        <button id="cloudBtn" type="button" class="util hidden"></button>
         <button id="openClipperBtn" type="button" class="util">Import</button>
         <button id="exportCsvBtn" type="button" class="util">Export CSV</button>
         <button id="motionBtn" type="button" class="util">Pause motion</button>
@@ -304,7 +305,7 @@
     <div class="h-[3px] bg-[#2B0F1E]"></div>
   </header>
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-7">
+  <div id="appBody" class="max-w-5xl mx-auto px-4 sm:px-6 py-7">
 
     <!-- Page 1: Applications -->
     <main id="pageApps" class="space-y-7">
@@ -448,7 +449,8 @@
 
     <footer class="pt-10 pb-6 text-center">
       <div class="w-40 mx-auto mb-2" data-art="peacock"></div>
-      <p class="text-sm text-soft">Everything you save stays in this browser.</p>
+      <p id="footText" class="text-sm text-soft">Everything you save stays in this browser.</p>
+      <button id="signOutBtn" type="button" class="btn-quiet text-sm mt-2 hidden">Sign out</button>
     </footer>
   </div>
 
@@ -567,7 +569,7 @@
             </div>
           </details>
           <div class="border-t border-line pt-4 flex flex-wrap items-center justify-between gap-3">
-            <p class="text-sm text-soft">Your list lives only in this browser.</p>
+            <p id="backupNote" class="text-sm text-soft">Your list lives only in this browser.</p>
             <button id="backupBtn" type="button" class="btn">Download a backup</button>
           </div>
         </div>
@@ -621,6 +623,16 @@
     </div>
   </div>
 
+  <!-- Shown while the online list is on its way, or when signed out -->
+  <div id="gate" class="fixed inset-0 z-[65] hidden items-center justify-center p-4 bg-page" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="frame w-full max-w-md p-6 text-center">
+      <div class="w-40 mx-auto" data-art="peacock"></div>
+      <h2 id="gateTitle" class="font-display text-3xl mt-2"></h2>
+      <p id="gateText" class="mt-2" role="status"></p>
+      <button id="gateBtn" type="button" class="btn-main mt-5"></button>
+    </div>
+  </div>
+
   <div id="toast" role="status" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[70] hidden px-4 py-2.5 rounded-md bg-ink text-page font-medium max-w-[90vw]"></div>
 
   <script>
@@ -629,6 +641,13 @@
       const STORAGE_KEY = 'karakchai_applications_v1';
       const UPSKILL_STORAGE_KEY = 'karakchai_upskill_v1';
       const READER_KEY = 'karakchai_reader';
+
+      // Firebase's public web settings, or null to keep everything in this browser.
+      // They only say which project to use. firestore.rules is what keeps the list private.
+      const CLOUD = null;
+      const ONLINE_KEY = 'karakchai_online'; // 'on' once this browser's list has moved online
+      let online = !!CLOUD && localStorage.getItem(ONLINE_KEY) === 'on';
+      let onlinePrefs = new Map();
 
       const DEFAULT_CHECKLIST = ['CV / Resume', 'Cover Letter / SOP', 'Transcripts', 'Recommendation Letters', 'Portfolio'];
       const EVENT_CHECKLIST = ['Read the rules', 'Register', 'Find a team', 'Submit the project'];
@@ -773,6 +792,7 @@
 
       // ---------- Storage ----------
       function loadList(key, fallback) {
+        if (online) return []; // it arrives from the database
         let raw = null;
         try {
           raw = localStorage.getItem(key);
@@ -790,6 +810,7 @@
         return fresh;
       }
       function saveList(key, list) {
+        if (online) { queuePush(); return true; }
         try {
           localStorage.setItem(key, JSON.stringify(list));
           return true;
@@ -798,6 +819,12 @@
           return false;
         }
       }
+      // Small settings that follow the person. Theme and motion stay with each device.
+      const pref = {
+        get: (key) => (online ? onlinePrefs.get(key) ?? null : localStorage.getItem(key)),
+        set: (key, value) => { if (online) { onlinePrefs.set(key, value); queuePush(); } else localStorage.setItem(key, value); },
+        remove: (key) => { if (online) { onlinePrefs.delete(key); queuePush(); } else localStorage.removeItem(key); }
+      };
       const saveApps = () => saveList(STORAGE_KEY, apps);
       const saveUpskillTracks = () => saveList(UPSKILL_STORAGE_KEY, upskillTracks);
 
@@ -811,6 +838,7 @@
       let pendingDeleteId = null;
       let pendingUrl = '';
       let pendingImport = [];
+      let pendingRest = null; // tracks and post-its from a backup
       let modalExtras = {};
       let toastTimer = null;
 
@@ -1191,7 +1219,7 @@
       function showReadHelp(url, message) {
         pendingUrl = url;
         const isLinkedIn = /(^|\.)(linkedin\.com|lnkd\.in)$/.test((() => { try { return new URL(url).hostname; } catch { return ''; } })());
-        const on = localStorage.getItem(READER_KEY) === 'on';
+        const on = pref.get(READER_KEY) === 'on';
         $('readHelpText').textContent = message || (isLinkedIn
           ? 'LinkedIn only shows posts to people who are signed in, so I can\'t read this link. Paste the post text and I\'ll fill in the rest.'
           : 'This site doesn\'t let other web pages read it. Paste the post text and I\'ll fill in the rest.');
@@ -1225,7 +1253,7 @@
             const got = await readFromBoard(url);
             if (got) return openEditModal(null, got);
           } catch {}
-          if (localStorage.getItem(READER_KEY) === 'on' && !/(linkedin\.com|lnkd\.in)/i.test(url)) return tryReader(url);
+          if (pref.get(READER_KEY) === 'on' && !/(linkedin\.com|lnkd\.in)/i.test(url)) return tryReader(url);
           showReadHelp(url);
         });
       });
@@ -1245,11 +1273,11 @@
         openEditModal(null, parseDetails(pendingUrl, text, ''));
       });
       $('useReaderBtn').addEventListener('click', () => {
-        localStorage.setItem(READER_KEY, 'on');
+        pref.set(READER_KEY, 'on');
         withBusy($('useReaderBtn'), 'Fetching…', () => tryReader(pendingUrl));
       });
       $('readerOffBtn').addEventListener('click', () => {
-        localStorage.removeItem(READER_KEY);
+        pref.remove(READER_KEY);
         $('readerOffBtn').classList.add('hidden');
         $('useReaderBtn').classList.remove('hidden');
         showToast('Jina Reader is off');
@@ -1344,7 +1372,7 @@
         $('drawerDocsList').onchange = (e) => {
           const i = Number(e.target.dataset.docIdx);
           docs[i].done = e.target.checked;
-          item.docs = docs;
+          (findApp(item.id) || item).docs = docs; // the list may have been refreshed from another device
           saveApps();
           if (docs[i].done) addWin();
           renderDashboard();
@@ -1378,7 +1406,7 @@
         const item = findApp(activeDrawerId);
         if (!item) return;
         pendingDeleteId = item.id;
-        $('deleteModalLabel').textContent = `"${nameOf(item)}" and its notes will be removed from this browser.`;
+        $('deleteModalLabel').textContent = `"${nameOf(item)}" and its notes will be removed.`;
         openLayer($('deleteModal'), $('cancelDeleteBtn'));
       });
       $('drawerIcsBtn').addEventListener('click', () => {
@@ -1519,8 +1547,10 @@
       }
       function startImport(raw) {
         let list;
+        pendingRest = null;
         try {
           const d = JSON.parse(raw);
+          if (Array.isArray(d.savedTracks) || d.board) pendingRest = { tracks: (Array.isArray(d.savedTracks) ? d.savedTracks : []).filter((t) => t && t.id !== undefined), board: d.board || {} };
           if (Array.isArray(d.events) || (Array.isArray(d.tracks) && !d.items)) { closeLayer($('clipperModal')); return offerSetup(d); }
         } catch {}
         try { list = readBatch(raw); } catch { return showToast('That file isn\'t in a format I can read. Try a .json or .csv file.'); }
@@ -1535,11 +1565,12 @@
           fresh.push(item);
         }
         const skipped = items.length - fresh.length;
-        if (!items.length) return showToast('I couldn\'t find any posts in that.');
+        if (!items.length && !pendingRest) return showToast('I couldn\'t find any posts in that.');
         pendingImport = fresh;
         $('importSummary').textContent = fresh.length
           ? `${fresh.length} new ${fresh.length === 1 ? 'post' : 'posts'}${skipped ? `. ${skipped} already on your list, left alone` : ''}.`
-          : `All ${skipped} are already on your list.`;
+          : skipped ? `All ${skipped} are already on your list.` : 'No posts in this one.';
+        if (pendingRest) $('importSummary').textContent += ' Learning tracks and post-its come back too.';
         $('importList').innerHTML = fresh.map((i, n) => `
           <li><label class="flex items-start gap-3 py-2.5 cursor-pointer">
             <input type="checkbox" checked data-n="${n}" class="w-5 h-5 mt-0.5 shrink-0 accent-[#C41C48]" />
@@ -1556,11 +1587,12 @@
       const tickedImports = () => [...$('importList').querySelectorAll('input:checked')].map((c) => pendingImport[Number(c.dataset.n)]);
       function updateImportCount() {
         const n = tickedImports().length;
-        $('importAddBtn').textContent = n ? `Add ${n} to my list` : 'Add';
-        $('importAddBtn').disabled = !n;
+        $('importAddBtn').textContent = n ? `Add ${n} to my list` : pendingRest ? 'Bring them back' : 'Add';
+        $('importAddBtn').disabled = !n && !pendingRest;
       }
       function resetImport() {
         pendingImport = [];
+        pendingRest = null;
         $('importStart').classList.remove('hidden');
         $('importPreview').classList.add('hidden');
         $('importFile').value = '';
@@ -1573,6 +1605,8 @@
         const before = apps;
         apps = [...chosen, ...apps];
         if (!saveApps()) { apps = before; return; }
+        const rest = pendingRest;
+        if (rest) { mergeIn(rest); saveUpskillTracks(); saveBoard(); }
         resetImport();
         $('linkedinPasteInput').value = '';
         $('urlInput').value = '';
@@ -1580,7 +1614,7 @@
         activeCategory = 'All';
         activeStatus = 'All';
         renderAll();
-        showToast(`${chosen.length} added to the menu`);
+        showToast(rest ? 'Your backup is back' : `${chosen.length} added to the menu`);
       });
       $('importFile').addEventListener('change', async () => {
         const file = $('importFile').files[0];
@@ -1613,11 +1647,12 @@
         catch { showToast('The browser blocked copying. Drag the button instead.'); }
       });
       function checkIncoming() {
+        if (online && !ready) return; // runs again once the list is here
         const params = new URLSearchParams(location.search);
         const clean = () => history.replaceState(null, '', location.pathname);
         if (location.hash.startsWith('#calendar=')) { // a one-tap link that sets up the calendar
           const email = decodeURIComponent2(location.hash.slice(10));
-          if (isEmail(email)) localStorage.setItem(EMBED_KEY, toEmbedUrl(email));
+          if (isEmail(email)) pref.set(EMBED_KEY, toEmbedUrl(email));
           clean();
           calView = 'google';
           renderBoard();
@@ -1733,7 +1768,7 @@
       const BREW_LINES = ['The milk is on. Any small step gives it colour.', 'Patti is in. Nice start.', 'It\'s turning. Keep it slow.', 'Smells like chai in here.', 'Nearly golden.', 'Golden karak. That\'s a good day.'];
       function readBrew() {
         try {
-          const b = JSON.parse(localStorage.getItem(BREW_KEY));
+          const b = JSON.parse(pref.get(BREW_KEY));
           if (b?.day === ymd(new Date()) && Number.isFinite(b.n)) return b;
         } catch {}
         return { day: ymd(new Date()), n: 0 };
@@ -1746,7 +1781,7 @@
       function addWin() {
         const b = readBrew();
         b.n += 1;
-        try { localStorage.setItem(BREW_KEY, JSON.stringify(b)); } catch {}
+        try { pref.set(BREW_KEY, JSON.stringify(b)); } catch {}
         showBrew();
         if (b.n === 5) pour('Karak ho gayi!');
       }
@@ -2062,6 +2097,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       let openNoteId = null;
       let landedId = null;
       function loadBoard() {
+        if (online) return { notes: [], events: [] };
         let raw = null;
         try {
           raw = localStorage.getItem(BOARD_KEY);
@@ -2115,7 +2151,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
           </div>`;
         }).join('');
         $('calBoard').innerHTML = `<div class="board-grid ${week ? 'week' : 'month'}">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="dow">${d}</div>`).join('')}${html}</div>`;
-        $('boardNote').textContent = `Post-its stay in this browser. Tap one to add it to Google.${board.events.length ? ` Blue and green dates are a copy of your Google Calendar from ${shortDate(board.copiedOn || today)}.` : ''}`;
+        $('boardNote').textContent = `Post-its stay in KarakChai. Tap one to add it to Google.${board.events.length ? ` Blue and green dates are a copy of your Google Calendar from ${shortDate(board.copiedOn || today)}.` : ''}`;
         landedId = null;
       }
       function pickUp(what) {
@@ -2275,6 +2311,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       $('noteClose').addEventListener('click', closeNote);
       $('noteDone').addEventListener('click', () => {
         const n = openedNote();
+        if (!n) return closeNote();
         n.done = !n.done;
         saveBoard();
         closeNote();
@@ -2335,7 +2372,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
           upskillTracks = upskillTracks.filter((t) => !retire.includes(String(t.id)) || (t.steps || []).some((x) => x.done));
           if (!saveUpskillTracks()) return;
         }
-        if (email) localStorage.setItem(EMBED_KEY, toEmbedUrl(email));
+        if (email) pref.set(EMBED_KEY, toEmbedUrl(email));
         if (events.length) { const next = events.map((e) => e.start.slice(0, 10)).sort().find((x) => x >= ymd(new Date())); if (next) calAt = next; }
         renderUpskill();
         openPage(events.length || email ? 'calendar' : 'skills');
@@ -2343,6 +2380,8 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       });
 
       const EMBED_KEY = 'karakchai_gcal_embed';
+      const LISTS = [STORAGE_KEY, UPSKILL_STORAGE_KEY, BOARD_KEY];
+      const PREFS = [READER_KEY, BREW_KEY, EMBED_KEY];
       const isEmail = (v) => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(v);
       // Accepts a Gmail address, an embed link, or the whole embed code.
       function toEmbedUrl(raw) {
@@ -2355,7 +2394,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         return /^https:\/\/calendar\.google\.com\/calendar\//i.test(src) ? src : '';
       }
       function showEmbed() {
-        const saved = toEmbedUrl(localStorage.getItem(EMBED_KEY));
+        const saved = toEmbedUrl(pref.get(EMBED_KEY));
         $('gcalSetup').classList.toggle('hidden', !!saved);
         $('gcalEmbedWrap').classList.toggle('hidden', !saved);
         // Loaded only while the page is open, so the rest of the app never waits for Google.
@@ -2368,11 +2407,11 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         e.preventDefault();
         const url = toEmbedUrl($('gcalEmbedInput').value);
         if (!url) return showToast('That should be a Gmail address, like you@gmail.com');
-        localStorage.setItem(EMBED_KEY, url);
+        pref.set(EMBED_KEY, url);
         showEmbed();
       });
       $('gcalChangeBtn').addEventListener('click', () => {
-        localStorage.removeItem(EMBED_KEY);
+        pref.remove(EMBED_KEY);
         $('gcalIframe').removeAttribute('src');
         showEmbed();
         $('gcalEmbedInput').value = '';
@@ -2405,6 +2444,303 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         if (top && $('editModal').classList.contains('hidden')) top[1]();
       });
 
+      // ---------- Online database ----------
+      // Firestore holds one small document per item, under the signed-in person's own id. firestore.rules decides who gets in.
+      // Each document is { kind, id, json, pos }, where json is the item exactly as the app keeps it.
+      const SDK = 'https://www.gstatic.com/firebasejs/13.5.1';
+      const BEFORE_KEY = 'karakchai_before_online';
+      const UNSENT_KEY = 'karakchai_unsent';
+      const MAX_DOC = 900000; // Firestore's own limit is 1 MiB
+      let fb = null; // the loaded database code
+      let person = null;
+      let stopListening = null;
+      let ready = false; // the online list has arrived, so saving is safe
+      let moving = false;
+      let retried = false;
+      let gateNote = '';
+      let known = new Map(); // what the database has, by document name
+      let pushTimer = null;
+      let latestSnap = null;
+      let unsent = false;
+      let stuck = false; // a save was refused, so what is on screen is kept and not replaced
+
+      const docName = (kind, id) => `${kind}:${encodeURIComponent(id)}`;
+      const sameDoc = (a, b) => !!a && !!b && a.json === b.json && a.pos === b.pos;
+
+      // Keeps each item's place, and gives new or moved items a place between their neighbours.
+      function placed(kind, list) {
+        const out = [];
+        const taken = new Set();
+        list.forEach((item) => {
+          let id = String(item.id ?? '');
+          if (!id || taken.has(id)) id = item.id = `${id || kind}-${Date.now()}-${out.length}`;
+          taken.add(id);
+          out.push({ kind, id, json: JSON.stringify(item), pos: known.get(docName(kind, id))?.pos });
+        });
+        let last = -Infinity;
+        out.forEach((d) => { if (Number.isFinite(d.pos) && d.pos > last) last = d.pos; else d.pos = undefined; });
+        for (let i = 0; i < out.length; i++) {
+          if (out[i].pos !== undefined) continue;
+          let end = i;
+          while (end < out.length && out[end].pos === undefined) end++;
+          const prev = out[i - 1]?.pos, next = out[end]?.pos, n = end - i;
+          for (let k = 0; k < n; k++) {
+            out[i + k].pos = prev === undefined ? (next === undefined ? k : next - n + k) : next === undefined ? prev + 1 + k : prev + ((next - prev) * (k + 1)) / (n + 1);
+          }
+          i = end;
+        }
+        return out;
+      }
+      function wanted() {
+        const docs = [...placed('app', apps), ...placed('track', upskillTracks), ...placed('note', board.notes), ...placed('event', board.events)];
+        if (board.copiedOn) docs.push({ kind: 'pref', id: 'copiedOn', json: JSON.stringify(board.copiedOn), pos: 0 });
+        onlinePrefs.forEach((v, k) => docs.push({ kind: 'pref', id: k, json: JSON.stringify(v), pos: 0 }));
+        return new Map(docs.map((d) => [docName(d.kind, d.id), d]));
+      }
+      function queuePush() {
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(push, 400);
+      }
+      // Sends only what changed. Returns a promise, or null when there was nothing to send.
+      function push() {
+        clearTimeout(pushTimer);
+        pushTimer = null;
+        if (!person || !(ready || moving) || stuck) return null;
+        const now = wanted();
+        const changes = [];
+        now.forEach((d, name) => {
+          if (sameDoc(d, known.get(name))) return;
+          if (new Blob([d.json]).size > MAX_DOC) { d.tooBig = true; return; }
+          changes.push([name, d]);
+        });
+        known.forEach((d, name) => { if (!now.has(name) && !d.broken) changes.push([name, null]); });
+        const tooBig = [...now.values()].some((d) => d.tooBig);
+        if (tooBig && moving) return Promise.reject(new Error('too long'));
+        if (!changes.length) { if (tooBig) refused(); return null; }
+        const batches = [];
+        let size = Infinity, count = 0;
+        changes.forEach(([name, d]) => {
+          const bytes = d ? d.json.length * 3 : 0;
+          if (count >= 200 || size + bytes > 6e6) { batches.push(fb.writeBatch(fb.db)); size = 0; count = 0; }
+          size += bytes; count += 1;
+          const ref = fb.doc(fb.items, name), batch = batches[batches.length - 1];
+          if (d) { batch.set(ref, { kind: d.kind, id: d.id, json: d.json, pos: d.pos }); known.set(name, d); }
+          else { batch.delete(ref); known.delete(name); }
+        });
+        unsent = true;
+        showCloud();
+        const sent = Promise.all(batches.map((b) => b.commit()));
+        if (!moving) sent.catch(refused);
+        if (tooBig) refused();
+        return sent;
+      }
+      function refused() {
+        stuck = true;
+        try { localStorage.setItem(UNSENT_KEY, JSON.stringify({ apps, tracks: upskillTracks, board })); } catch {}
+        showCloud();
+        showToast('The online database didn\'t accept that. Your changes are kept in this browser, and I\'ll try again when you reload.');
+      }
+
+      function takeIn(docs) {
+        const lists = { app: [], track: [], note: [], event: [], pref: [] };
+        known = docs;
+        [...docs].sort(([an, a], [bn, b]) => a.pos - b.pos || (an < bn ? -1 : 1)).forEach(([, d]) => {
+          try { lists[d.kind].push(d.kind === 'pref' ? [d.id, JSON.parse(d.json)] : JSON.parse(d.json)); } catch { d.broken = true; } // left alone, never deleted
+        });
+        apps = lists.app;
+        upskillTracks = lists.track;
+        const prefs = new Map(lists.pref);
+        board = { notes: lists.note, events: lists.event, ...(prefs.get('copiedOn') ? { copiedOn: prefs.get('copiedOn') } : {}) };
+        prefs.delete('copiedOn');
+        onlinePrefs = prefs;
+      }
+      // Adds without replacing. Used when a browser's own list moves online, and when a backup is restored.
+      function mergeIn({ apps: a = [], tracks = [], board: b = {} }, skipExamples) {
+        const plain = ({ id, createdAt, ...rest }) => JSON.stringify(rest);
+        const byId = new Map(apps.map((x) => [String(x.id), x]));
+        const seen = new Set(apps.map(plain));
+        const extra = a.filter((x) => {
+          if (seen.has(plain(x))) return false;
+          const sample = SAMPLE_APPS.find((s) => s.id === x.id);
+          return !(skipExamples && sample && x.notes === sample.notes && (x.status || 'Saved') === sample.status);
+        }).map((x, i) => (byId.has(String(x.id)) ? { ...x, id: `${x.id}-copy-${Date.now()}-${i}` } : x));
+        apps = [...extra, ...apps];
+        tracks.forEach((t) => {
+          const mine = upskillTracks.find((x) => String(x.id) === String(t.id));
+          const ticked = new Set((t.steps || []).filter((s) => s.done).map((s) => s.text));
+          if (!mine) {
+            if (!skipExamples || ticked.size || !DEFAULT_UPSKILL_TRACKS.some((x) => x.id === t.id)) upskillTracks.push(t);
+          } else (mine.steps || []).forEach((s) => { if (ticked.has(s.text)) s.done = true; });
+        });
+        ['notes', 'events'].forEach((k) => {
+          const have = new Set(board[k].map((x) => String(x.id)));
+          board[k].push(...(Array.isArray(b[k]) ? b[k] : []).filter((x) => x && !have.has(String(x.id))));
+        });
+        if (b.copiedOn && b.copiedOn > (board.copiedOn || '')) board.copiedOn = b.copiedOn;
+      }
+
+      function onSnap() {
+        const snap = latestSnap;
+        if (!snap || moving || stuck) return;
+        unsent = snap.metadata.hasPendingWrites;
+        if (!online && snap.metadata.fromCache) return; // the first move waits for the real database
+        if (online && !ready && snap.metadata.fromCache && snap.empty) return showGate('Getting your list', 'It needs the internet the first time.');
+        if (drag) return void setTimeout(onSnap, 400);
+        if (pushTimer && push()) return; // our own newer changes go first, and come back as the next snapshot
+        const docs = new Map(snap.docs.map((d) => { const { kind, id, json, pos } = d.data(); return [d.id, { kind, id, json, pos }]; }));
+        if (!online) return void moveOnline(docs);
+        const changed = !ready || docs.size !== known.size || [...docs].some(([name, d]) => !sameDoc(d, known.get(name)));
+        if (changed) {
+          takeIn(docs);
+          const first = !ready;
+          ready = true;
+          showGate(null);
+          refreshAll();
+          if (first) checkIncoming();
+        }
+        if (!snap.metadata.fromCache && !retried) retryUnsent();
+        showCloud();
+      }
+      // Changes the database refused last time are added back once per visit.
+      function retryUnsent() {
+        retried = true;
+        const left = localStorage.getItem(UNSENT_KEY);
+        if (!left) return;
+        try { mergeIn(JSON.parse(left)); } catch { return; }
+        refreshAll();
+        (push() || Promise.resolve()).then(() => { if (!stuck) localStorage.removeItem(UNSENT_KEY); }).catch(() => {});
+      }
+      function refreshAll() {
+        renderAll();
+        showBrew();
+        showEmbed();
+        const item = activeDrawerId && !$('recipeDrawer').classList.contains('hidden') && findApp(activeDrawerId);
+        if (item) [['drawerNotesTextarea', 'notes'], ['drawerDescription', 'description']].forEach(([id, key]) => { if (document.activeElement !== $(id)) $(id).value = item[key] || ''; });
+      }
+
+      // The first sign-in on a browser copies its list online. Nothing local is cleared until the database confirms.
+      async function moveOnline(docs) {
+        moving = true;
+        showGate('Moving your list online', 'This takes a few seconds.');
+        const mine = { apps, tracks: upskillTracks, board };
+        const myPrefs = PREFS.map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null);
+        try {
+          if (docs.size) { takeIn(docs); mergeIn(structuredClone(mine), true); }
+          else known = new Map();
+          myPrefs.forEach(([k, v]) => { if (!onlinePrefs.has(k)) onlinePrefs.set(k, v); });
+          let timer;
+          const slow = new Promise((_, no) => { timer = setTimeout(() => no(new Error('slow')), 30000); });
+          await Promise.race([push() || Promise.resolve(), slow]);
+          clearTimeout(timer);
+          const keep = Object.fromEntries([...LISTS, ...PREFS].map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null));
+          if (LISTS.some((k) => keep[k])) localStorage.setItem(BEFORE_KEY, JSON.stringify(keep)); // a spare copy, just in case
+          localStorage.setItem(ONLINE_KEY, 'on');
+          Object.keys(keep).forEach((k) => localStorage.removeItem(k));
+          online = ready = true;
+          moving = unsent = false;
+          showGate(null);
+          refreshAll();
+          pour('Saved online!');
+          onSnap();
+        } catch {
+          ({ apps, tracks: upskillTracks, board } = mine);
+          onlinePrefs = new Map();
+          known = new Map();
+          moving = false;
+          stopListening?.();
+          stopListening = null;
+          showGate(null);
+          refreshAll();
+          showToast('Your list couldn\'t move online just now. It is still safe in this browser. Reload to try again.');
+        }
+        showCloud();
+      }
+
+      function showGate(title, text, button) {
+        $('gate').classList.toggle('hidden', !title);
+        $('gate').classList.toggle('flex', !!title);
+        [document.querySelector('body > header'), $('appBody')].forEach((el) => { el.inert = !!title; });
+        if (!title) return;
+        $('gateTitle').textContent = title;
+        $('gateText').textContent = text;
+        $('gateBtn').classList.toggle('hidden', !button);
+        $('gateBtn').textContent = button || '';
+      }
+      function showCloud() {
+        if (!CLOUD) return;
+        const inside = online && person;
+        const offline = !navigator.onLine;
+        $('cloudBtn').classList.remove('hidden');
+        $('cloudBtn').textContent = !inside ? 'Sign in to save online' : stuck ? 'Not saved online' : offline ? 'Offline' : unsent || !ready ? (ready ? 'Saving' : 'Opening') : 'Saved online';
+        $('footText').textContent = !inside ? 'Everything you save stays in this browser until you sign in.'
+          : stuck ? 'The online database didn\'t accept your last change. It is kept in this browser. Reload to try again.'
+          : offline ? 'You\'re offline. Keep going: changes wait here and go up when you\'re back.'
+          : `Saved in your private online database as ${person.email}.`;
+        $('signOutBtn').classList.toggle('hidden', !inside);
+        $('backupNote').textContent = inside ? 'Your list lives in your private online database. A backup is a nice spare.' : 'Your list lives only in this browser.';
+      }
+
+      async function signIn() {
+        if (!fb) return startCloud();
+        try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
+        catch (e) {
+          const why = { 'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/popup-blocked': 'The browser blocked the Google window. Allow pop-ups for this page, then try again.', 'auth/unauthorized-domain': 'This site isn\'t on the database\'s list of allowed addresses yet.', 'auth/operation-not-allowed': 'Google sign-in isn\'t switched on in the database yet.', 'auth/network-request-failed': 'No internet just now. Try again in a bit.' }[e.code];
+          if (why !== '') showToast(why || 'Google sign-in didn\'t work. Try again in a bit.');
+        }
+      }
+      async function signOutHere() {
+        if (pushTimer) push();
+        if (unsent || stuck || !navigator.onLine) return showToast('Some changes may not be online yet. Sign out once this says "Saved online".');
+        stopListening?.();
+        stopListening = null;
+        try {
+          await fb.signOut(fb.auth);
+          await fb.terminate(fb.db);
+          await fb.clearIndexedDbPersistence(fb.db);
+        } catch {}
+        localStorage.removeItem(BEFORE_KEY);
+        location.reload();
+      }
+      const askSignIn = () => showGate('Your chai is waiting', gateNote || 'Sign in to see your list.', 'Sign in with Google');
+
+      async function startCloud() {
+        if (online) showGate('Getting your list', 'One moment.');
+        showCloud();
+        try {
+          const [a, b, c] = await Promise.all(['app', 'auth', 'firestore'].map((m) => import(`${SDK}/firebase-${m}.js`)));
+          const app = a.initializeApp(CLOUD);
+          const db = c.initializeFirestore(app, { localCache: c.persistentLocalCache({ tabManager: c.persistentMultipleTabManager() }) });
+          fb = { ...b, ...c, db, auth: b.getAuth(app) };
+        } catch {
+          if (online) showGate('Can\'t reach your list', 'Your list is safe online. Check the internet and try again.', 'Try again');
+          return;
+        }
+        fb.onAuthStateChanged(fb.auth, (user) => {
+          person = user;
+          stopListening?.();
+          stopListening = null;
+          if (!user) { ready = false; if (online) askSignIn(); return showCloud(); }
+          gateNote = '';
+          if (online) showGate('Getting your list', 'One moment.');
+          fb.items = fb.collection(fb.db, 'users', user.uid, 'items');
+          stopListening = fb.onSnapshot(fb.items, { includeMetadataChanges: true }, (snap) => { latestSnap = snap; onSnap(); }, (e) => {
+            stopListening = null;
+            if (e.code === 'permission-denied') {
+              gateNote = `${user.email} can't open this KarakChai. Use the Google account it was set up with.`;
+              fb.signOut(fb.auth).then(() => (online ? askSignIn() : showToast(gateNote)));
+            } else if (online && !ready) showGate('Can\'t reach your list', 'Your list is safe online. Try again in a bit.', 'Try again');
+            else showToast('Lost touch with the online database. Reload to try again.');
+          });
+          showCloud();
+        });
+      }
+      $('gateBtn').addEventListener('click', () => ($('gateBtn').textContent === 'Try again' ? location.reload() : signIn()));
+      $('cloudBtn').addEventListener('click', () => (online && person ? $('footText').scrollIntoView({ block: 'center' }) : signIn()));
+      $('signOutBtn').addEventListener('click', signOutHere);
+      document.addEventListener('visibilitychange', () => { if (document.hidden && pushTimer) push(); });
+      addEventListener('pagehide', () => { if (pushTimer) push(); });
+      ['online', 'offline'].forEach((n) => addEventListener(n, showCloud));
+
       function renderAll() {
         renderStats();
         renderCategoryTabs();
@@ -2419,6 +2755,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       showEmbed();
       renderAll();
       checkIncoming();
+      if (CLOUD) startCloud();
     })();
   </script>
 </body>
