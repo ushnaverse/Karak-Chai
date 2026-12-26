@@ -818,7 +818,7 @@
         }
         if (!out.organization) {
           const m = flat.match(new RegExp(`${ORG}\\s+(?:is|are)\\s+(?:now\\s+|currently\\s+)?(?:hiring|looking for|recruiting|seeking)\\b`)) ||
-            flat.match(new RegExp(`\\b(?:join(?: us at| the team at)?|[Aa]bout|to join|team at|position at|role at)\\s+${ORG}`));
+            flat.match(new RegExp(`\\b(?:join(?: us at| the team at)?|to join|team at|position at|role at)\\s+${ORG}`));
           if (m && !/^(We|You|I|It|Us|The|This|Our|Job|Who|They|My|Role)$/i.test(tidy(m[1]))) out.organization = tidy(m[1]);
         }
         if (!out.location) {
@@ -827,7 +827,7 @@
           if (city) out.location = out.location ? `${city[0]} or remote` : city[0];
         }
         out.compensation ||= findPay(text);
-        const mail = (text.match(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi) || []).find((e) => !/^(no-?reply|donotreply)/i.test(e));
+        const mail = (text.match(/[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/gi) || []).find((e) => !/^(no-?reply|donotreply|security|privacy|legal|support|accommodations?|abuse)\b/i.test(e));
         out.contact = mail || '';
         const dl = findDeadline(text);
         out.deadline = dl.date || '';
@@ -935,6 +935,7 @@
         if (!got?.role) return null;
         const base = parseDetails(url, got.description || '', '');
         const known = Object.fromEntries(Object.entries(got).filter(([, v]) => v));
+        if (!known.organization) known.organization = readUrl(url).organization;
         return { ...base, ...known, category: findCategory(got.role, '', got.description || ''), descriptionStatus: 'full' };
       }
       async function readWithJina(url) {
