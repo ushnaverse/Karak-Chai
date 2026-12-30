@@ -644,7 +644,14 @@
 
       // Firebase's public web settings, or null to keep everything in this browser.
       // They only say which project to use. firestore.rules is what keeps the list private.
-      const CLOUD = null;
+      const CLOUD = {
+        apiKey: 'AIzaSyCvpmdKeB9M7wKS2wTX-5bgK-WkOmAy__k',
+        authDomain: 'karakchai-a36cb.firebaseapp.com',
+        projectId: 'karakchai-a36cb',
+        storageBucket: 'karakchai-a36cb.firebasestorage.app',
+        messagingSenderId: '739358899385',
+        appId: '1:739358899385:web:b35b0d7d40be7e2b8c2f68'
+      };
       const ONLINE_KEY = 'karakchai_online'; // 'on' once this browser's list has moved online
       let online = !!CLOUD && localStorage.getItem(ONLINE_KEY) === 'on';
       let onlinePrefs = new Map();
