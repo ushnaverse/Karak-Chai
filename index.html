@@ -531,7 +531,7 @@
       </div>
       <div class="border-t border-line px-5 sm:px-7 py-3 flex items-center justify-between">
         <button id="drawerEditBtn" type="button" class="btn">Edit details</button>
-        <button id="drawerDeleteBtn" type="button" class="btn-quiet">Remove</button>
+        <button id="drawerDeleteBtn" type="button" class="btn-quiet">Delete</button>
       </div>
     </div>
   </div>
@@ -618,7 +618,7 @@
       <p id="deleteModalLabel" class="text-soft mt-2"></p>
       <div class="flex justify-end gap-3 mt-5">
         <button id="cancelDeleteBtn" type="button" class="btn">Keep it</button>
-        <button id="confirmDeleteBtn" type="button" class="btn-main">Remove</button>
+        <button id="confirmDeleteBtn" type="button" class="btn-main">Delete</button>
       </div>
     </div>
   </div>
@@ -845,6 +845,7 @@
       let pendingDeleteId = null;
       let pendingUrl = '';
       let pendingImport = [];
+      let datesNext = null; // dates and tracks that came in the same file as posts
       let pendingRest = null; // tracks and post-its from a backup
       let modalExtras = {};
       let toastTimer = null;
@@ -1409,13 +1410,13 @@
         closeDrawer();
         if (item) openEditModal(item);
       });
-      $('drawerDeleteBtn').addEventListener('click', () => {
-        const item = findApp(activeDrawerId);
+      function askRemove(item) {
         if (!item) return;
         pendingDeleteId = item.id;
-        $('deleteModalLabel').textContent = `"${nameOf(item)}" and its notes will be removed.`;
+        $('deleteModalLabel').textContent = `"${nameOf(item)}" and its notes will be deleted${online ? ' on all your devices' : ''}. This can't be undone.`;
         openLayer($('deleteModal'), $('cancelDeleteBtn'));
-      });
+      }
+      $('drawerDeleteBtn').addEventListener('click', () => askRemove(findApp(activeDrawerId)));
       $('drawerIcsBtn').addEventListener('click', () => {
         const item = findApp(activeDrawerId);
         if (item) downloadIcs([item], `karakchai-${(item.organization || 'deadline').toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`);
@@ -1427,7 +1428,7 @@
         closeLayer($('deleteModal'));
         closeLayer($('recipeDrawer'));
         renderAll();
-        showToast('Removed');
+        showToast('Deleted');
       });
 
       // ---------- Calendar links and files ----------
@@ -1555,10 +1556,14 @@
       function startImport(raw) {
         let list;
         pendingRest = null;
+        datesNext = null;
         try {
           const d = JSON.parse(raw);
           if (Array.isArray(d.savedTracks) || d.board) pendingRest = { tracks: (Array.isArray(d.savedTracks) ? d.savedTracks : []).filter((t) => t && t.id !== undefined), board: d.board || {} };
-          if (Array.isArray(d.events) || (Array.isArray(d.tracks) && !d.items)) { closeLayer($('clipperModal')); return offerSetup(d); }
+          if (Array.isArray(d.events) || (Array.isArray(d.tracks) && !d.items)) {
+            if (!Array.isArray(d.items) || !d.items.length) { closeLayer($('clipperModal')); return offerSetup(d); }
+            datesNext = d; // posts first, then its dates and tracks
+          }
         } catch {}
         try { list = readBatch(raw); } catch { return showToast('That file isn\'t in a format I can read. Try a .json or .csv file.'); }
         const items = list.map(cleanImported).filter((i) => i.url || i.role || i.description);
@@ -1573,6 +1578,7 @@
         }
         const skipped = items.length - fresh.length;
         if (!items.length && !pendingRest) return showToast('I couldn\'t find any posts in that.');
+        if (datesNext && !fresh.length) { closeLayer($('clipperModal')); return offerSetup(datesNext); }
         pendingImport = fresh;
         $('importSummary').textContent = fresh.length
           ? `${fresh.length} new ${fresh.length === 1 ? 'post' : 'posts'}${skipped ? `. ${skipped} already on your list, left alone` : ''}.`
@@ -1600,6 +1606,7 @@
       function resetImport() {
         pendingImport = [];
         pendingRest = null;
+        datesNext = null;
         $('importStart').classList.remove('hidden');
         $('importPreview').classList.add('hidden');
         $('importFile').value = '';
@@ -1612,7 +1619,7 @@
         const before = apps;
         apps = [...chosen, ...apps];
         if (!saveApps()) { apps = before; return; }
-        const rest = pendingRest;
+        const rest = pendingRest, dates = datesNext;
         if (rest) { mergeIn(rest); saveUpskillTracks(); saveBoard(); }
         resetImport();
         $('linkedinPasteInput').value = '';
@@ -1622,6 +1629,7 @@
         activeStatus = 'All';
         renderAll();
         showToast(rest ? 'Your backup is back' : `${chosen.length} added to the menu`);
+        if (dates) offerSetup(dates);
       });
       $('importFile').addEventListener('change', async () => {
         const file = $('importFile').files[0];
@@ -1868,6 +1876,7 @@
       }
       const statusSelect = (item) => `<select data-status-id="${esc(item.id)}" aria-label="Status of ${esc(nameOf(item))}" class="status-pick">${STATUS_LIST.map((s) => `<option value="${s}" ${s === statusOf(item) ? 'selected' : ''}>${STATUS_META[s].label}</option>`).join('')}</select>`;
       const openLink = (item) => isWebLink(item.url) ? `<a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" class="icon-btn text-lg" title="Open the original post" aria-label="Open the original post for ${esc(nameOf(item))}">↗</a>` : '';
+      const deleteBtn = (item) => `<button type="button" data-delete-id="${esc(item.id)}" class="icon-btn text-sm font-medium px-2" aria-label="Delete ${esc(nameOf(item))}">Delete</button>`;
       const editBtn = (item) => `<button type="button" data-edit-id="${esc(item.id)}" class="icon-btn text-sm font-medium px-2" aria-label="Edit ${esc(nameOf(item))}">Edit</button>`;
       const flagText = (item) => (Array.isArray(item.flags) && item.flags.length ? `<span class="text-sm text-soft italic">${esc(item.flags.join(', '))}</span>` : '');
       function whenHtml(item) {
@@ -1905,7 +1914,7 @@
                   <span>${esc([item.role ? item.organization : '', item.location].filter(Boolean).join(', '))}</span>
                   <div class="flex flex-wrap items-center gap-x-4"><span class="cat text-sm" style="--cat:${catOf(item).color}">${esc(catOf(item).label)}</span>${flagText(item)}</div>
                 </div>
-                <div class="flex items-center gap-1 ml-auto">${statusSelect(item)}${editBtn(item)}${openLink(item)}</div>
+                <div class="flex items-center gap-1 ml-auto">${statusSelect(item)}${editBtn(item)}${deleteBtn(item)}${openLink(item)}</div>
               </div>
               </div>
             </li>`).join('')}</ul>`;
@@ -1918,7 +1927,7 @@
             <p class="text-[15px] text-soft mt-1">${esc([item.role ? item.organization : '', item.location].filter(Boolean).join(', '))}</p>
             ${item.compensation ? `<p class="text-[15px] mt-1">${esc(item.compensation)}</p>` : ''}
             ${flagText(item)}
-            <div class="flex items-center justify-between gap-1 mt-auto pt-4">${statusSelect(item)}<span class="flex">${editBtn(item)}${openLink(item)}</span></div>
+            <div class="flex items-center justify-between gap-1 mt-auto pt-4">${statusSelect(item)}<span class="flex">${editBtn(item)}${deleteBtn(item)}${openLink(item)}</span></div>
           </div></article>`).join('')}</div>`;
       }
 
@@ -1928,6 +1937,7 @@
         let el;
         if ((el = hit('data-open-drawer'))) openRecipeDrawer(el.dataset.openDrawer);
         else if ((el = hit('data-edit-id'))) openEditModal(findApp(el.dataset.editId));
+        else if ((el = hit('data-delete-id'))) askRemove(findApp(el.dataset.deleteId));
         else if ((el = hit('data-cat'))) { activeCategory = el.dataset.cat; renderCategoryTabs(); renderDashboard(); }
         else if ((el = hit('data-status-filter'))) { activeStatus = activeStatus === el.dataset.statusFilter ? 'All' : el.dataset.statusFilter; renderStats(); renderDashboard(); }
         else if (hit('data-clear-filters')) { activeCategory = 'All'; activeStatus = 'All'; searchQuery = ''; $('searchInput').value = ''; renderAll(); }
