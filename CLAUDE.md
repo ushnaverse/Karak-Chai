@@ -24,6 +24,7 @@ A calm, forgiving, dhaba-inspired workspace that:
 - GitHub Pages, from the root of `main`
 - Firestore: `users/{uid}/items/{kind:id}`, each `{kind, id, json, pos}`. `json` is the item exactly as the app keeps it, and kinds are `app`, `track`, `note`, `event` and `pref`. `takeIn` reads them and `push` sends only what changed. Never replace this with one big document (the limit is 1 MiB).
 - Moving online: the first sign-in merges the browser's list into the database, waits for the database to confirm, then clears the local lists. `karakchai_before_online` keeps a spare copy, `karakchai_online` marks the browser as moved, and `karakchai_unsent` holds changes the database refused. Offline changes wait in Firestore's own cache.
+- Inbox: updates prepared elsewhere are added to `/inbox` as `{code, json, at}`, which the rules allow only with the secret code. The app applies them when opened (`takeUpdate`) and then empties it. Updates never remove an item, bring back a deleted one, replace the person's notes or move a status backwards. Never commit the code.
 - Theme and motion stay per device.
 - localStorage keys (used until a browser moves online): `karakchai_applications_v1`, `karakchai_upskill_v1`, `karakchai_theme`, `karakchai_gcal_embed`, `karakchai_reader` (`on` once Jina Reader is allowed), `karakchai_motion` (`off` when paused), `karakchai_brew` (today's small steps, `{day, n}`), `karakchai_board_v1` (`{notes, events, copiedOn}`). A list that can't be parsed is copied to `<key>_unreadable` before a fresh one is written.
 
