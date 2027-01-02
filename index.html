@@ -630,6 +630,7 @@
       <h2 id="gateTitle" class="font-display text-3xl mt-2"></h2>
       <p id="gateText" class="mt-2" role="status"></p>
       <button id="gateBtn" type="button" class="btn-main mt-5"></button>
+      <button id="gateClose" type="button" class="btn-quiet block mx-auto mt-3 hidden">Not now</button>
     </div>
   </div>
 
@@ -2485,6 +2486,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       let moving = false;
       let retried = false;
       let gateNote = '';
+      let slowTimer = null;
       let known = new Map(); // what the database has, by document name
       let pushTimer = null;
       let latestSnap = null;
@@ -2720,6 +2722,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       // The first sign-in on a browser copies its list online. Nothing local is cleared until the database confirms.
       async function moveOnline(docs) {
         moving = true;
+        clearTimeout(slowTimer);
         showGate('Moving your list online', 'This takes a few seconds.');
         const mine = { apps, tracks: upskillTracks, board };
         const myPrefs = PREFS.map((k) => [k, localStorage.getItem(k)]).filter(([, v]) => v !== null);
@@ -2764,6 +2767,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         $('gateText').textContent = text;
         $('gateBtn').classList.toggle('hidden', !button);
         $('gateBtn').textContent = button || '';
+        $('gateClose').classList.toggle('hidden', online || !button); // the list in this browser still works
       }
       function showCloud() {
         if (!CLOUD) return;
@@ -2779,12 +2783,28 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         $('backupNote').textContent = inside ? 'Your list lives in your private online database. A backup is a nice spare.' : 'Your list lives only in this browser.';
       }
 
+      const SIGN_IN_HELP = {
+        'auth/popup-closed-by-user': 'The Google window closed before it finished. Try again, and pick the Google account you set KarakChai up with.',
+        'auth/popup-blocked': 'The browser blocked the Google window. Allow pop-ups for this page (look for an icon in the address bar), then try again.',
+        'auth/unauthorized-domain': 'This site isn\'t on the database\'s list of allowed addresses yet.',
+        'auth/operation-not-allowed': 'Google sign-in isn\'t switched on in the database yet.',
+        'auth/network-request-failed': 'The sign-in page couldn\'t be reached. Check the internet, or pause any ad blocker for this page, then try again.'
+      };
       async function signIn() {
-        if (!fb) return startCloud();
-        try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
+        if (!fb) {
+          await startCloud(true);
+          if (fb) showGate('One more tap', 'Ready now. Pick your Google account.', 'Sign in with Google');
+          return;
+        }
+        // Always asks which account, so a browser signed in to another one doesn't choose it by itself.
+        const google = new fb.GoogleAuthProvider();
+        google.setCustomParameters({ prompt: 'select_account' });
+        gateNote = '';
+        try { await fb.signInWithPopup(fb.auth, google); }
         catch (e) {
-          const why = { 'auth/popup-closed-by-user': '', 'auth/cancelled-popup-request': '', 'auth/popup-blocked': 'The browser blocked the Google window. Allow pop-ups for this page, then try again.', 'auth/unauthorized-domain': 'This site isn\'t on the database\'s list of allowed addresses yet.', 'auth/operation-not-allowed': 'Google sign-in isn\'t switched on in the database yet.', 'auth/network-request-failed': 'No internet just now. Try again in a bit.' }[e.code];
-          if (why !== '') showToast(why || 'Google sign-in didn\'t work. Try again in a bit.');
+          if (e.code === 'auth/cancelled-popup-request') return; // a second tap opened a newer window
+          gateNote = SIGN_IN_HELP[e.code] || `Google said no this time. Send Claude this code: ${e.code || e.message}`;
+          askSignIn('That didn\'t work yet');
         }
       }
       async function signOutHere() {
@@ -2802,9 +2822,9 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         localStorage.removeItem(BEFORE_KEY);
         location.reload();
       }
-      const askSignIn = () => showGate('Your chai is waiting', gateNote || 'Sign in to see your list.', 'Sign in with Google');
+      const askSignIn = (title) => showGate(title || 'Your chai is waiting', gateNote || 'Sign in to see your list.', 'Sign in with Google');
 
-      async function startCloud() {
+      async function startCloud(asked) {
         if (online) showGate('Getting your list', 'One moment.');
         showCloud();
         try {
@@ -2813,31 +2833,36 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
           const db = c.initializeFirestore(app, { localCache: c.persistentLocalCache({ tabManager: c.persistentMultipleTabManager() }) });
           fb = { ...b, ...c, db, auth: b.getAuth(app) };
         } catch {
-          if (online) showGate('Can\'t reach your list', 'Your list is safe online. Check the internet and try again.', 'Try again');
+          if (online || asked) showGate('Can\'t reach your list', online ? 'Your list is safe online. Check the internet, or pause any ad blocker for this page, then try again.' : 'The sign-in code didn\'t load. Check the internet, or pause any ad blocker for this page, then try again.', 'Try again');
           return;
         }
         fb.onAuthStateChanged(fb.auth, (user) => {
           person = user;
+          clearTimeout(slowTimer);
           stopInbox?.();
           stopInbox = null;
           stopListening?.();
           stopListening = null;
           if (!user) { ready = false; if (online) askSignIn(); return showCloud(); }
           gateNote = '';
-          if (online) showGate('Getting your list', 'One moment.');
+          showGate('Getting your list', `Signed in as ${user.email}. One moment.`);
+          slowTimer = setTimeout(() => {
+            if (!ready && !moving) showGate('The database isn\'t answering', `You're signed in as ${user.email}, but your list hasn't come through. Check the internet, or pause any ad blocker for this page, then try again.`, 'Try again');
+          }, 15000);
           fb.items = fb.collection(fb.db, 'users', user.uid, 'items');
           stopListening = fb.onSnapshot(fb.items, { includeMetadataChanges: true }, (snap) => { latestSnap = snap; onSnap(); }, (e) => {
             stopListening = null;
             if (e.code === 'permission-denied') {
-              gateNote = `${user.email} can't open this KarakChai. Use the Google account it was set up with.`;
-              fb.signOut(fb.auth).then(() => (online ? askSignIn() : showToast(gateNote)));
-            } else if (online && !ready) showGate('Can\'t reach your list', 'Your list is safe online. Try again in a bit.', 'Try again');
+              const note = `You picked ${user.email}, but this KarakChai belongs to a different Google account. Try again and pick that one.`;
+              fb.signOut(fb.auth).then(() => { gateNote = note; askSignIn('Wrong account'); });
+            } else if (!ready) showGate('Can\'t reach your list', `Nothing is lost. Try again in a bit. If it keeps happening, send Claude this code: ${e.code}`, 'Try again');
             else showToast('Lost touch with the online database. Reload to try again.');
           });
           showCloud();
         });
       }
       $('gateBtn').addEventListener('click', () => ($('gateBtn').textContent === 'Try again' ? location.reload() : signIn()));
+      $('gateClose').addEventListener('click', () => showGate(null));
       $('cloudBtn').addEventListener('click', () => (online && person ? $('footText').scrollIntoView({ block: 'center' }) : signIn()));
       $('signOutBtn').addEventListener('click', signOutHere);
       document.addEventListener('visibilitychange', () => { if (document.hidden && pushTimer) push(); });
