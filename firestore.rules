@@ -1,14 +1,23 @@
 rules_version = '2';
 
-// Only the owner, signed in with their own Google account, can read or change their list.
-// The real address goes in the Firebase console, never in this file.
+// The real address and inbox code go in the Firebase console, never in this file.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/items/{item} {
-      allow read, write: if request.auth != null
-        && request.auth.uid == uid
+    function owner() {
+      return request.auth != null
         && request.auth.token.email == 'OWNER_EMAIL'
         && request.auth.token.email_verified == true;
+    }
+    // Only the owner, signed in with their own Google account, can read or change the list.
+    match /users/{uid}/items/{item} {
+      allow read, write: if owner() && request.auth.uid == uid;
+    }
+    // Updates wait here. A sender with the code can add one, but can't read, change or remove anything.
+    match /inbox/{update} {
+      allow read, delete: if owner();
+      allow create: if request.resource.data.keys().hasOnly(['code', 'json', 'at'])
+        && request.resource.data.code == 'INBOX_CODE'
+        && request.resource.data.json is string;
     }
   }
 }

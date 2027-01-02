@@ -2345,7 +2345,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         return JSON.parse(await new Response(zipped ? body.pipeThrough(new DecompressionStream('deflate-raw')) : body).text());
       }
       let delivery = null;
-      function offerSetup(d) {
+      function readDelivery(d) {
         const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
         const when = (v) => { const m = str(v, 16).match(/^(\d{4}-\d{2}-\d{2})(T([01]\d|2[0-3]):[0-5]\d)?$/); return m && isRealDate(m[1]) ? m[0] : ''; };
         const events = (Array.isArray(d.events) ? d.events : []).filter((e) => e && typeof e === 'object').map((e) => {
@@ -2361,23 +2361,26 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
           }).filter((s) => s.text)
         }));
         const email = isEmail(d.email) ? d.email : '';
-        if (!events.length && !tracks.length && !email) return showToast('There was nothing to add in that.');
         // Tracks replaced by new ones may go, but only if nothing in them was ticked.
         const retire = (Array.isArray(d.retire) ? d.retire : []).map(String);
-        delivery = { events, tracks, email, retire };
+        return { events, tracks, email, retire };
+      }
+      function offerSetup(d) {
+        delivery = readDelivery(d);
+        const { events, tracks, email } = delivery;
+        if (!events.length && !tracks.length && !email) return showToast('There was nothing to add in that.');
         const parts = [events.length && `${events.length} ${events.length === 1 ? 'date' : 'dates'}`, tracks.length && `${tracks.length} learning ${tracks.length === 1 ? 'track' : 'tracks'}`, email && 'your Google Calendar view'].filter(Boolean);
         $('setupText').textContent = `${parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts[0]}. Your own post-its and list stay as they are.`;
         openLayer($('setupModal'), $('setupYes'));
       }
       $('setupNo').addEventListener('click', () => closeLayer($('setupModal')));
-      $('setupYes').addEventListener('click', () => {
-        const { events, tracks, email, retire } = delivery;
-        closeLayer($('setupModal'));
+      // Puts a delivery away. Returns false if the browser couldn't save it.
+      function unpack({ events, tracks, email, retire }) {
         if (events.length) {
           const ids = new Set(events.map((e) => e.id));
           board.events = [...board.events.filter((e) => !ids.has(e.id)), ...events];
           board.copiedOn = ymd(new Date());
-          if (!saveBoard()) return;
+          if (!saveBoard()) return false;
         }
         if (tracks.length) {
           tracks.forEach((t) => {
@@ -2387,9 +2390,15 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
             Object.assign(old, t, { steps: t.steps.map((s) => ({ ...s, done: ticked.has(s.text) })) });
           });
           upskillTracks = upskillTracks.filter((t) => !retire.includes(String(t.id)) || (t.steps || []).some((x) => x.done));
-          if (!saveUpskillTracks()) return;
+          if (!saveUpskillTracks()) return false;
         }
         if (email) pref.set(EMBED_KEY, toEmbedUrl(email));
+        return true;
+      }
+      $('setupYes').addEventListener('click', () => {
+        const { events, email } = delivery;
+        closeLayer($('setupModal'));
+        if (!unpack(delivery)) return;
         if (events.length) { const next = events.map((e) => e.start.slice(0, 10)).sort().find((x) => x >= ymd(new Date())); if (next) calAt = next; }
         renderUpskill();
         openPage(events.length || email ? 'calendar' : 'skills');
@@ -2471,6 +2480,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
       let fb = null; // the loaded database code
       let person = null;
       let stopListening = null;
+      let stopInbox = null;
       let ready = false; // the online list has arrived, so saving is safe
       let moving = false;
       let retried = false;
@@ -2616,6 +2626,7 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
           if (first) checkIncoming();
         }
         if (!snap.metadata.fromCache && !retried) retryUnsent();
+        listenToInbox();
         showCloud();
       }
       // Changes the database refused last time are added back once per visit.
@@ -2626,6 +2637,77 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         try { mergeIn(JSON.parse(left)); } catch { return; }
         refreshAll();
         (push() || Promise.resolve()).then(() => { if (!stuck) localStorage.removeItem(UNSENT_KEY); }).catch(() => {});
+      }
+      // ---------- Inbox ----------
+      // Updates prepared elsewhere wait in /inbox, where firestore.rules lets a sender with the code add, and only the owner read.
+      // { items, events, tracks, email, retire, dropEvents }. An item that is already here is updated, and is never removed.
+      const ORDER = ['Saved', 'Applied', 'Interview', 'Rejected', 'Offer'];
+      const handled = new Set();
+      function listenToInbox() {
+        if (stopInbox || !fb) return;
+        // Without the inbox rules this is refused, and the app simply carries on without it.
+        stopInbox = fb.onSnapshot(fb.collection(fb.db, 'inbox'), (snap) => openInbox(snap.docs), () => { stopInbox = null; });
+      }
+      function openInbox(docs) {
+        if (!ready || stuck) return;
+        if (drag) return void setTimeout(() => openInbox(docs), 400);
+        const fresh = docs.filter((d) => !handled.has(d.id)).sort((a, b) => (a.data().at || 0) - (b.data().at || 0));
+        if (!fresh.length) return;
+        const news = [];
+        fresh.forEach((d) => {
+          handled.add(d.id);
+          try { news.push(...takeUpdate(JSON.parse(d.data().json))); } catch {} // nothing in it to use
+        });
+        saveApps();
+        refreshAll();
+        (push() || Promise.resolve()).then(() => {
+          if (stuck) return;
+          const batch = fb.writeBatch(fb.db);
+          fresh.forEach((d) => batch.delete(d.ref));
+          return batch.commit();
+        }).catch(() => {});
+        if (news.length === 1) showToast(news[0]);
+        else if (news.length) showToast(`${news.length} updates on your list`);
+      }
+      function takeUpdate(d) {
+        const news = [];
+        const given = new Set(onlinePrefs.get('given') || []);
+        (Array.isArray(d.items) ? d.items : []).filter((x) => x && typeof x === 'object' && x.id !== undefined).forEach((x) => {
+          const id = String(x.id);
+          const mine = findApp(id) || (isWebLink(x.url) && apps.find((a) => a.url === x.url));
+          if (mine) { const said = updateItem(mine, x); if (said) news.push(said); }
+          else if (!given.has(id) && (x.role || x.organization)) { // once deleted here, it stays deleted
+            const item = { ...cleanImported(x), id, createdAt: Date.now() };
+            apps = [item, ...apps];
+            news.push(`New on the menu: ${nameOf(item)}`);
+          }
+          given.add(id);
+        });
+        onlinePrefs.set('given', [...given]);
+        const drop = new Set((Array.isArray(d.dropEvents) ? d.dropEvents : []).map(String));
+        if (drop.size) board.events = board.events.filter((e) => !drop.has(String(e.id)));
+        unpack(readDelivery(d));
+        return news;
+      }
+      function updateItem(item, x) {
+        const text = (v) => (typeof v === 'string' ? v.trim() : '');
+        ['role', 'organization', 'location', 'compensation', 'contact', 'description'].forEach((k) => { if (text(x[k])) item[k] = text(x[k]); });
+        if (isRealDate(text(x.deadline))) item.deadline = text(x.deadline);
+        if (Array.isArray(x.flags)) item.flags = x.flags.filter((f) => typeof f === 'string' && f);
+        // Your own notes stay. New ones go underneath.
+        if (text(x.notes) && !(item.notes || '').includes(text(x.notes))) item.notes = [item.notes, text(x.notes)].filter(Boolean).join('\n\n');
+        if (Array.isArray(x.docs)) {
+          const docs = Array.isArray(item.docs) ? item.docs : [];
+          x.docs.filter((t) => t && t.text).forEach((t) => {
+            const same = docs.find((o) => o.text === String(t.text));
+            if (!same) docs.push({ text: String(t.text), done: !!t.done }); else if (t.done) same.done = true;
+          });
+          item.docs = docs;
+        }
+        // A status only moves forward, so a late update can't undo one you set.
+        if (ORDER.indexOf(x.status) <= ORDER.indexOf(statusOf(item))) return '';
+        item.status = x.status;
+        return `${item.organization || nameOf(item)} is now ${STATUS_META[x.status].label}`;
       }
       function refreshAll() {
         renderAll();
@@ -2710,6 +2792,8 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         if (unsent || stuck || !navigator.onLine) return showToast('Some changes may not be online yet. Sign out once this says "Saved online".');
         stopListening?.();
         stopListening = null;
+        stopInbox?.();
+        stopInbox = null;
         try {
           await fb.signOut(fb.auth);
           await fb.terminate(fb.db);
@@ -2734,6 +2818,8 @@ if (item.status === 'Applied') { addWin(); pour('Served!'); }
         }
         fb.onAuthStateChanged(fb.auth, (user) => {
           person = user;
+          stopInbox?.();
+          stopInbox = null;
           stopListening?.();
           stopListening = null;
           if (!user) { ready = false; if (online) askSignIn(); return showCloud(); }
